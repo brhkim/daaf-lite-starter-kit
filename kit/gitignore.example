@@ -1,0 +1,43 @@
+# gitignore.example: a starting point for teams that use git mode (Team settings in CLAUDE.md).
+#
+# It does nothing until you copy it to a file named .gitignore in the top folder of your repository (the
+# kit folder, if the kit sits at the repository's root). Teams without git can ignore this file.
+#
+# The policy behind it: commit code and documentation; never commit data or outputs. Data may be restricted
+# by your data agreement, and outputs can be rebuilt from the committed code that the logs name. If your
+# team decides to commit some outputs (for example a final table for a paper), remove that line on purpose.
+#
+# A .gitignore only keeps untracked files out: files already tracked by git are not affected, and a file that
+# was already committed stays in the history. Ask whoever manages your repository before trying to remove one.
+# (Pattern rules checked against git's gitignore documentation, git-scm.com/docs/gitignore, on 2026-11-25:
+# a pattern with a slash in it is relative to the .gitignore file's folder, and "*" matches anything except a
+# slash, so research/*/data/ means the data folder of each project.)
+#
+# The paths below follow the kit's default layout (research/YYYY-MM-DD_Topic/). If Team settings map another
+# layout, change them to match it (for example code/scratch/, data/, output/).
+
+# Data and the user's input files, in every project (data/DATA_DICTIONARY.md stays in: it is documentation)
+research/*/data/raw/
+research/*/data/processed/
+research/*/inputs/
+
+# Outputs, run logs and throwaway probes, in every project (drafts in output/reports/ too: commit a finished
+# document on purpose if the team wants it in the history)
+research/*/output/
+research/*/scripts/scratch/
+
+# Personal Claude Code files: each person's own permission choices and private instructions
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Common operating-system and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+.ipynb_checkpoints/
+*.swp

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "PowerShell(Invoke-Expression *)",
+      "PowerShell(runas *)",
+      "PowerShell(sudo *)",
+      "PowerShell(gsudo *)",
+      "Bash(sudo *)",
+      "Bash(su *)",
+      "WebFetch(domain:pastebin.com)",
+      "WebFetch(domain:paste.ee)",
+      "WebFetch(domain:transfer.sh)",
+      "WebFetch(domain:0x0.st)"
+    ],
+    "ask": [
+      "Edit(**/data/raw/**)",
+      "Edit(**/inputs/**)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
+      "Read(.env)",
+      "Read(.Renviron)",
+      "Read(~/.Renviron)",
+      "Read(~/.netrc)",
+      "PowerShell(Set-ExecutionPolicy *)"
+    ]
+  },
+  "autoMemoryEnabled": false,
+  "alwaysThinkingEnabled": true,
+  "outputStyle": "Explanatory",
+  "env": {
+    "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS": "1",
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
+  },
+  "skillListingBudgetFraction": 0.03,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-NonInteractive",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.ps1"
+            ],
+            "timeout": 20,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.sh\"",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ]
+  }
+}

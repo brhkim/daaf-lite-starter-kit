@@ -1,0 +1,8 @@
+# Line endings for the kit's guard scripts. Only git reads this file; it changes nothing else.
+# guard.sh lets every command through when it has Windows (CRLF) line endings, and Git for Windows checks text
+# files out with CRLF by default. Without these lines, a teammate who clones a repository holding this folder
+# could silently lose the Bash guard. Keep this file if your team uses git; it touches no data files.
+.claude/hooks/*.sh text eol=lf
+.claude/hooks/*.awk text eol=lf
+.claude/hooks/tests/*.sh text eol=lf
+.claude/hooks/tests/*.tsv text eol=lf

@@ -1,0 +1,10 @@
+# check_kit.sh allowlist: known, justified exceptions to gates G2, G7, G8 and G11.
+# Format: gate<TAB>path inside kit/ (or *)<TAB>a substring of the excused line<TAB>why it is excused.
+# Keep every entry specific: a line is excused only when its gate, path and substring all match.
+G7	.claude/skills/skill-authoring/SKILL.md	references/race-codes.md	worked example: a reference file of a hypothetical data-source skill, not a kit file
+G7	.claude/skills/skill-authoring/references/data-source-skill-pattern.md	.claude/skills/cps-asec	worked example: a hypothetical skill the pattern describes
+G7	.claude/skills/skill-authoring/references/testing-and-revision.md	references/log-messages.md	worked example: the hypothetical sas-conventions skill's reference
+G7	.claude/skills/skill-authoring/references/worked-example-sas-conventions.md	sas-conventions	the worked example builds this skill; it does not ship with the kit
+G7	.claude/skills/skill-authoring/references/worked-example-sas-conventions.md	references/log-messages.md	the worked example's own reference file
+G8	.claude/skills/workflow-extension/SKILL.md	"thirteen skills"	quotes the hard-coded count as the example of what to avoid
+G2	DAAF_LITE_README.md	ported from the kit's GitHub Copilot edition	lineage: says where the kit came from, not Copilot residue

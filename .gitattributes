@@ -1,0 +1,14 @@
+# Every text file is stored and checked out with LF line endings, on every computer, so the release archive
+# and its MANIFEST.sha256 hashes are the same whoever builds them (dev/build_release.sh refuses CR line endings).
+* text=auto eol=lf
+
+# Binary files: never convert line endings.
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.xlsx binary
+*.docx binary
+*.pptx binary
