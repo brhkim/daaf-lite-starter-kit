@@ -14,12 +14,12 @@ license: MIT
 
 # Agent authoring
 
-This skill helps you and the user design and write a **custom agent**: a helper, defined in one Markdown
-file, that Claude runs separately from the main conversation with its own instructions, its own tool list
-and its own working memory (context window). Agents are powerful, but each run uses more of the plan and
-works out of the user's direct view, so the first job is to check an agent is really the right tool. Then
-this skill walks through the file format, the settings that matter for a research team, how to write
-instructions an agent can follow on its own, and how to test it.
+This skill helps you and the user design and write a **custom agent**: a helper agent your team writes,
+defined in one Markdown file. Claude runs it separately from the main conversation, with its own instructions,
+its own tool list and its own working memory (context window). Agents are powerful, but each run uses more of
+the plan and works out of the user's direct view. So the first job is to check that an agent is really the
+right tool. Then this skill walks through the file format, the settings that matter for a research team, how
+to write instructions an agent can follow on its own, and how to test it.
 
 The kit's helper agents in `.claude/agents/` (as shipped: `code-scout`, `coding-assistant` and
 `adversarial-reviewer`) are working examples. Read one of them alongside this skill: they cover the same
@@ -30,11 +30,17 @@ ground as the template below, with their own section names.
 A custom agent is a file at `.claude/agents/<agent-name>.md`: YAML frontmatter (settings) followed by a
 Markdown body (the agent's instructions, which become its system prompt).
 
-When the agent runs, Claude Code starts a **subagent**: a separate worker with its own context window. It
-sees its own instructions, the task it was handed (its brief), the kit folder's `CLAUDE.md` (subagents load
-it by default), and the full text of any skills its file lists under `skills:`. It does **not** see the main
-conversation, and it cannot ask the user anything mid-run (Claude Code gives subagents no question tool). It
-works through the task with the tools it was given, then hands a result back to the main conversation.
+When the agent runs, Claude Code starts it as a separate worker with its own context window. Claude Code's
+documentation calls such a worker a "subagent". It sees:
+
+- its own instructions
+- the task it was handed (its brief)
+- the kit folder's `CLAUDE.md`, which helper agents load by default
+- the full text of any skills its file lists under `skills:`
+
+It does **not** see the main conversation. It cannot ask the user anything mid-run, because Claude Code gives
+helper agents no question tool. It works through the task with the tools it was given, then hands a result
+back to the main conversation.
 
 That separation is the whole point:
 
@@ -61,7 +67,7 @@ Reasons *not* to make an agent:
 - **Agents are briefed once.** If the task needs frequent back-and-forth with the user, keep it in the
   main conversation.
 - **Claude Code already has one.** Its built-in `general-purpose` agent handles open-ended multi-step work
-  and reads `CLAUDE.md`. Make your own only when you need behaviour it lacks (the team's report format, a
+  and reads `CLAUDE.md`. Make your own only when you need behavior it lacks (the team's report format, a
   narrower tool list, an adversarial stance). The built-in `Explore` and `Plan` agents start without
   `CLAUDE.md`, so this kit turns them off (`.claude/settings.json`).
 
@@ -71,16 +77,16 @@ Before writing anything, agree answers to these with the user. If an answer is v
 vague too.
 
 1. **Role, in one sentence.** What does it do, and why does it exist?
-2. **Closest neighbour.** Which existing agent (kit or built-in) is most similar, and what is the one
+2. **Closest neighbor.** Which existing agent (kit or built-in) is most similar, and what is the one
    difference? If you cannot say, extend the existing agent instead.
 3. **Inputs.** What must the user hand it (a folder, a script, a question, a result to check)?
 4. **What it may touch, and what it must not.** Which files it reads, which it may create, which it must
    never change. This decides its tools.
 5. **Output.** Where its report goes and what it contains. In this kit, an agent that maps or checks
    writes `reviews/NN_<topic>_<suffix>.md` inside the project folder (Team settings in `CLAUDE.md`; default
-   `research/YYYY-MM-DD_Topic/`); an agent that does the work (like `coding-assistant`) reports in its final
+   `research/YYYY-MM-DD_Topic/`). An agent that does the work (like `coding-assistant`) reports in its final
    message, and its scripts and outputs are its files.
-6. **When it stops.** What counts as done; what makes it stop early and report back.
+6. **When it stops.** What counts as done, and what makes it stop early and report back.
 7. **Which skills it follows.** For example `coding-standards` for an agent that writes scripts. These go
    in its `skills:` list.
 
@@ -115,9 +121,9 @@ model: inherit
 
 Other fields exist (`permissionMode`, `hooks`, `memory`, `isolation`, `omitClaudeMd`, `mcpServers`,
 `maxTurns`, `effort` and more). This kit uses none of them, for reasons given in
-`references/frontmatter-and-tools.md`; the short version: `permissionMode` is ignored in auto mode, hooks
-belong in `.claude/settings.json`, and `omitClaudeMd` would start the agent without the kit's rules. A
-misspelled field is ignored without an error, so copy field names exactly.
+`references/frontmatter-and-tools.md`. In short: `permissionMode` is ignored in Auto mode, hooks belong in
+`.claude/settings.json`, and `omitClaudeMd` would start the agent without the kit's rules. A misspelled field
+is ignored without an error, so copy field names exactly.
 
 ### `CLAUDE.md` loads by default; skills load when listed
 
@@ -183,25 +189,29 @@ usually follows it, but nothing enforces it. What is enforced:
   An agent **with** `Write` or `Edit` can edit any file it can reach; one **with** a shell tool can change
   anything through the shell.
 - **The kit's settings apply inside agents too.** The permission rules and guard scripts in `.claude/` fire
-  for an agent's actions exactly as for the main conversation: Claude Code asks the user before changes to
-  `data/raw/` or `inputs/`, recursive deletes outside `scripts/scratch/`, and installs, and refuses
-  download-and-run and administrator commands.
-- **The permission mode.** In Manual mode the user sees a prompt before each write and command; in auto
-  mode Claude Code's classifier checks the agent's task before it starts, each of its actions, and its final
-  report.
+  for an agent's actions exactly as for the main conversation (full list: `.claude/hooks/README.md`). Claude
+  Code asks the user before Claude:
+  - changes anything in `data/raw/`, `inputs/` or another protected folder
+  - deletes a whole folder outside `scripts/scratch/`
+  - installs, updates or removes software
+
+  It refuses downloading code and running it straight away, and requests for administrator rights.
+- **The permission mode.** In Manual mode, the user sees a permission prompt before each write and command.
+  In Auto mode, Claude Code's classifier checks the agent's task before it starts, each of its actions, and its
+  final report.
 
 Say this plainly in the agent's body and in what you tell users. If a rule must be guaranteed, the options
 are to remove the tool, or to add a protection in settings (see `workflow-extension`, if installed).
 
 ## Step 3: Write the body
 
-The body is the agent's entire briefing. It cannot ask the main conversation what you meant, so write it
-for a capable colleague who has never seen the project.
+The body holds all of the agent's standing instructions. The agent cannot ask the main conversation what you
+meant, so write the body for a capable colleague who has never seen the project.
 
 **The brief is the confirmed request.** A helper agent cannot talk to the user. Say in the body that the
 brief it receives is the user's confirmed request: it does not stop to ask the user or to confirm the
 brief again. Where the brief leaves a small gap, it makes the most reasonable reading and records it as an
-assumption in its report; where the brief is unclear or something needs the user's decision (a method
+assumption in its report. Where the brief is unclear or something needs the user's decision (a method
 choice, a file it may not touch), it stops and reports back with the question. The main conversation then
 asks the user.
 
@@ -209,11 +219,11 @@ Use these sections (the full annotated template is in `references/agent-template
 
 1. **Role.** "You are…", two to four sentences: the job, the stance, and a one-line motto if it helps
    ("Try to break the result; stop when it holds").
-2. **How you differ from your neighbour.** One short table or two sentences: what this agent does that the
+2. **How you differ from your neighbor.** One short table or two sentences: what this agent does that the
    closest agent does not, and when the user should use the other one.
 3. **Inputs you expect.** What the brief should provide, and what to do if something is missing (state
    the assumption in the report, or stop and report back saying what is needed).
-4. **What you may and may not touch.** Files it reads; the only places it writes; files it must never
+4. **What you may and may not touch.** Files it reads, the only places it writes, and files it must never
    change. Include the honest-limit sentence, and "You do not launch other agents (you have no tool for
    it)". For an agent that reads data, add: "Look at the data only as `CLAUDE.md` allows (the header and a
    few rows at most), and profile it with a saved script."
@@ -230,8 +240,8 @@ Use these sections (the full annotated template is in `references/agent-template
    the report's path (or, for an agent with no report file, the report itself).
 
 Good bodies are specific. "Be thorough" tells the agent nothing; "after every merge, compare row counts
-with both inputs and explain any change" tells it exactly what to do. Most good agents are 100–250 lines;
-the whole body loads on every run.
+with both inputs and explain any change" tells it exactly what to do. Most good agents are 100–250 lines. The
+whole body loads on every run.
 
 ## Step 4: Name and save it
 
@@ -245,17 +255,17 @@ the whole body loads on every run.
   name**, the opposite of skills. Give personal agents distinct names (for example a `my-` prefix) so you
   never wonder which one ran.
 
-> **Checkpoint — draft approved.** Show the user the full file before saving. Writes into `.claude/` are
-> protected in Claude Code: in Manual mode the prompt shows the path (check that it is under
-> `.claude/agents/`), and in auto mode the classifier decides, so the user's look at the draft is the
-> real check.
+> **Checkpoint — draft approved.** Show the user the full file before saving. Claude Code protects writes
+> into `.claude/`. In Manual mode, the permission prompt shows the path (check that it is under
+> `.claude/agents/`). In Auto mode, the classifier decides, so the user's look at the draft is the real
+> check.
 
 ## Step 5: Invoke and test it
 
 **Load it.** Claude Code watches `.claude/agents/` and uses a new or edited agent file at the next launch,
-with no restart. Only if the `.claude/agents/` folder itself was created after the session started does the
-user need a new session. Check that it is there by typing `@` in the prompt box: custom agents appear in the
-list.
+with no restart. The user needs a new session only if the `.claude/agents/` folder itself was created after
+the session started. Check that the agent is there by typing `@` in the prompt box: custom agents appear in
+the list.
 
 **Ways to start an agent:**
 
@@ -270,8 +280,8 @@ list.
 itself stays in the kit folder's `.claude/agents/`):
 
 - Did it produce its report at the right path, in the right shape, outcome first?
-- Did it write only where it should? Check the files it lists against what is on disk; in Manual mode, the
-  paths in the prompts show the same. (This is how you see whether it respected "may and may not touch".)
+- Did it write only where it should? Check the files it lists against what is on disk. In Manual mode, the
+  paths in the prompts show the same. This is how you see whether it respected "may and may not touch".
 - Did it follow its preloaded skills? Ask it in the brief to name them in its report the first time.
 - Did it stop at a sensible depth, or keep going for show?
 - Would the user act on the report without asking follow-up questions?
@@ -297,7 +307,7 @@ reject.
 name: <agent-name>
 description: >-
   <What it does, in one sentence.> Use when <situations>. Launch only after the user agrees, since it
-  uses more of the plan. Does not <what it never does>; for that, use <neighbouring agent or skill>.
+  uses more of the plan. Does not <what it never does>; for that, use <neighboring agent or skill>.
 tools: Read, Grep, Glob, Write, Edit, Skill
 skills:
   - <skill-name>
@@ -309,7 +319,7 @@ model: inherit
 ## Role
 You are <role>. <Stance and purpose in two or three sentences.>
 
-## How you differ from <neighbour>
+## How you differ from <neighbor>
 <One or two sentences, or a three-row table: focus, when used, output.>
 
 ## Inputs you expect
@@ -320,9 +330,10 @@ needs the user's decision, stop and report back with the question.
 ## What you may and may not touch
 - Read: <scope>.
 - Write only: <exact paths or patterns>.
-- Never change: <files>. Some limits are enforced (Claude Code asks the user before changes to data/raw/
-  or inputs/, recursive deletes outside scripts/scratch/ and installs); this list is an instruction, so
-  every path you write must be one listed above.
+- Never change: <files>.
+- Some limits are enforced: Claude Code asks the user before you change anything in data/raw/, inputs/ or
+  another protected folder, delete a whole folder outside scripts/scratch/, or install, update or remove
+  software. The rest of this list is an instruction, so every path you write must be one listed above.
 - You do not launch other agents (you have no tool for it).
 
 ## How to work
@@ -357,6 +368,6 @@ Two or three sentences with the outcome and the report's path.
 
 ## About this skill
 - Source: new for daaf-copilot-lite, drawing on DAAF's (Data Analyst Augmentation Framework) `agent-authoring` skill, commit 99ac264 (2026-11-03); adapted for Claude Code (the Claude Desktop app's Code tab).
-- Last updated: 2026-11-29. Written against: Claude Code documentation, "Create custom subagents" (code.claude.com, retrieved 2026-11-17).
-- Owner: <team to assign>. Boundaries: to decide whether an agent is the right mechanism at all (rather than a skill, a script, a `CLAUDE.md` line, a setting or a hook), use `workflow-extension` first; for skills and guidance text use `skill-authoring`; the kit's helper agents in `.claude/agents/` are the working examples; always-on rules belong in `CLAUDE.md`.
+- Last updated: 2026-12-03. Written against: Claude Code documentation, "Create custom subagents" (code.claude.com, retrieved 2026-11-17).
+- Owner: <team to assign>. Boundaries: to decide whether an agent is the right mechanism at all (rather than a skill, a script, a `CLAUDE.md` line, a setting or a hook), use `workflow-extension` first. For skills and guidance text, use `skill-authoring`. The kit's helper agents in `.claude/agents/` are the working examples. Always-on rules belong in `CLAUDE.md`.
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.

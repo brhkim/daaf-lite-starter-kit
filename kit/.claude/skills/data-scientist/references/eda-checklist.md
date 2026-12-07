@@ -49,10 +49,13 @@ saved script. Anything a script prints is read into the conversation and sent to
 like text pasted into the chat, so profiling scripts print summaries (counts, types, missingness, ranges,
 distributions), not records. A small, deliberate look at a few rows, from the top, the bottom or a random
 sample, with only the columns needed, is fine when it helps; whole files and person-level dumps never are.
-Restricted or confidential data is used only if Team settings allow it (`CLAUDE.md`), and then profiles
-follow the disclosure rules in Team settings (for example, the 1st and 99th percentiles instead of the
-minimum and maximum). Text about people (transcripts, case notes, open-ended answers) is treated the same
-way: short excerpts at most.
+Restricted or confidential data, and any data about people that is not public (numbers or text, identifiable
+or de-identified), are used only if Team settings record that the team's data agreement allows it (`CLAUDE.md`). The data
+agreement is a data use agreement or license, an ethics or IRB approval, or a ruling by your privacy or
+security office. De-identified copies are still preferred because they lower risk, but they are not a route
+around the agreement. When such data is used, profiles follow the disclosure rules in Team settings (for
+example, the 1st and 99th percentiles instead of the minimum and maximum). Text about people (transcripts,
+case notes, open-ended answers) is treated the same way as rows: short excerpts at most.
 
 ## Step 1: shape, types and the ends of the file
 
@@ -63,16 +66,20 @@ row count of the source file). Check that each column's type is what it should b
 - R: `dim(x); sapply(x, class)` (`str(x)` also prints the first values of each column)
 - Python: `x.shape; x.dtypes`
 
-**Type problems to look for:** dates stored as text or as plain numbers; numbers stored as text
-(often because of a stray `N/A`, comma or footnote marker in one cell); IDs with leading zeros read as
-numbers (`01003` becomes `1003`, and later merges fail); codes stored as numbers that are really
-categories.
+**Type problems to look for:**
+
+- dates stored as text or as plain numbers
+- numbers stored as text (often because of a stray `N/A`, comma or footnote marker in one cell)
+- IDs with leading zeros read as numbers (`01003` becomes `1003`, and later merges fail)
+- codes stored as numbers that are really categories
 
 **Check the ends of the file with summaries, not by printing rows.** The bottom of a file often holds
 totals rows, footnotes or truncated records, and sorted data can fool a check that looks only at the
-top. Have the script print what would reveal them: the number of rows whose key is missing or not in the
-expected format (here, an 8-character text ID), the minimum and maximum of each key and date, and a
-count of rows whose text columns contain words such as "Total", "Note" or "Source".
+top. Have the script print what would reveal them:
+
+- the number of rows whose key is missing or not in the expected format (here, an 8-character text ID)
+- the minimum and maximum of each key and date
+- a count of rows whose text columns contain words such as "Total", "Note" or "Source"
 
 - SAS: `proc sql; select count(*) as bad_keys from work.x where missing(id) or length(id) ne 8; quit;`
 - R: `sum(is.na(x$id) | nchar(x$id) != 8); range(x$id, na.rm = TRUE)`
@@ -165,9 +172,14 @@ Team settings (`CLAUDE.md`) say otherwise.
 - R: `quantile(x$amount, c(0, .01, .25, .5, .75, .99, 1), na.rm = TRUE)`
 - Python: `x["amount"].describe(percentiles=[.01, .25, .5, .75, .99])`
 
-Red flags: a mean far from the median (skew), extremes far from the quartiles, a standard deviation of
-zero, negative values where only positive ones make sense, values that look like they are in a
-different unit (an annual amount among monthly ones), and suspiciously round or repeated values.
+Red flags:
+
+- a mean far from the median (skew)
+- extremes far from the quartiles
+- a standard deviation of zero
+- negative values where only positive ones make sense
+- values that look like they are in a different unit (an annual amount among monthly ones)
+- suspiciously round or repeated values
 
 **Categorical columns:** the number of distinct values and the most common ones. Look for the same
 category spelled several ways (`Male`, `M`, `male`), unexpected codes, and categories that appear or
@@ -191,12 +203,15 @@ Two common screens, both rules of thumb:
 - **Interquartile range (IQR):** flag values below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR.
 - **Z-score:** flag values more than 3 standard deviations from the mean (not useful for skewed data).
 
-**Never remove outliers automatically.** Count the flagged values and summarize them (by column, group
-and period; name them only by codes that do not identify a person, as `CLAUDE.md` says in "Sensitive
-data"), work out why they are extreme (data entry error, unit
-error, a genuinely large entity, a real event), ask the user or a domain expert when unsure, and record
-the decision and its reason. Report results with and without the
-outliers when they could change a conclusion.
+**Never remove outliers automatically.** Instead:
+
+1. Count the flagged values and summarize them by column, group and period. Name them only by codes that
+   do not identify a person, as `CLAUDE.md` says in "Sensitive data".
+2. Work out why they are extreme (data entry error, unit error, a genuinely large entity, a real event).
+   Ask the user or a domain expert when unsure.
+3. Record the decision and its reason.
+
+Report results with and without the outliers when they could change a conclusion.
 
 ## Step 6: relationships between columns
 
@@ -227,7 +242,7 @@ outliers when they could change a conclusion.
 ## Writing it down: data dictionary and concerns
 
 If no documentation exists, write a minimum data dictionary as you learn and save it in the project
-folder as `data/DATA_DICTIONARY.md` (not in `inputs/`, which holds only the user's files):
+folder as `data/DATA_DICTIONARY.md`. Do not save it in `inputs/`, which holds only the user's originals:
 
 ```markdown
 ## Data dictionary: [dataset name]

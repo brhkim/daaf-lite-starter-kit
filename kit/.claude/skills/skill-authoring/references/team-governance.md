@@ -3,23 +3,23 @@
 When one person writes a skill for themselves, governance is unnecessary. Once several people rely on the
 same skill, three things go wrong unless the team agrees how skills are owned and shared:
 
-- **Conflicting copies.** Two analysts each "improve" their own copy, and the agent behaves differently
+- **Conflicting copies.** Two analysts each "improve" their own copy, and Claude behaves differently
   depending on whose folder it runs in.
 - **Silent staleness.** The skill was written for last year's package version, and nobody can tell.
-- **Overlap.** Two skills both claim the same task, and the agent picks one unpredictably.
+- **Overlap.** Two skills both claim the same task, and Claude picks one unpredictably.
 
 The habits below prevent all three with or without git, without special tools, and without much overhead.
 
 ## 1. The footer is the skill's label
 
-Every team skill ends with this footer. It is how both people and the agent know who owns the skill, how
+Every team skill ends with this footer. It is how both people and Claude know who owns the skill, how
 fresh it is, and where its edges are:
 
 ```markdown
 ## About this skill
 - Source: <written by the team / adapted from …>.
 - Last updated: <YYYY-MM-DD>. Written against: <software and package versions, or "n/a">.
-- Owner: <person or role>. Boundaries: <neighbouring skills and when to use them instead>.
+- Owner: <person or role>. Boundaries: <neighboring skills and when to use them instead>.
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.
 ```
 
@@ -29,26 +29,25 @@ Field by field:
 |---|---|---|
 | Source | Who wrote it, and anything it was adapted from | Tells readers where the authority comes from |
 | Last updated | The date the content last changed (not the date it was copied) | The quickest way to tell whether a copy is current |
-| Written against | Exact versions: `SAS 9.4M8`, `R 4.4.1, fixest 0.12.1, data.table 1.15.4`, `Stata 18` | Behaviour and defaults change between versions; after an upgrade, these are the skills to recheck |
+| Written against | Exact versions: `SAS 9.4M8`, `R 4.4.1, fixest 0.12.1, data.table 1.15.4`, `Stata 18` | Behavior and defaults change between versions. After an upgrade, these are the skills to recheck |
 | Owner | A person or a role ("the methods lead") | Someone approves changes and answers "is this still right?" |
-| Boundaries | The neighbouring skills and the line between them | Keeps the agent from mixing two skills' rules |
-| Last line | Keep as written | Reminds the agent to say when it is going beyond what the team wrote |
+| Boundaries | The neighboring skills and the line between them | Keeps Claude from mixing two skills' rules |
+| Last line | Keep as written | Reminds Claude to say when it is going beyond what the team wrote |
 
-The agent reads the footer too. When a user's installed version differs from "Written against", the agent
+Claude reads the footer too. When a user's installed version differs from "Written against", Claude
 should mention it and offer to check the documentation for the installed version.
 
 ## 2. Ownership and changes
 
-- **One owner per skill.** Anyone may suggest a change; the owner decides and edits the master copy.
+- **One owner per skill.** Anyone may suggest a change. The owner decides and edits the master copy.
 - **Change the master first, then copy out.** Never fix a kit folder's copy and leave the master behind.
 - **Record what changed.** A short `CHANGES.md` beside `SKILL.md` in the master folder: date, what changed,
-  why, who approved. (Claude reads it only if asked; it costs nothing in normal
-  use.)
+  why, who approved. (Claude reads it only if asked, so it costs nothing in normal use.)
 - **Review after upgrades.** When the team moves to a new version of SAS, R, Stata or a key package, the
   owner looks at every skill whose "Written against" names it.
 - **Retire deliberately.** A skill nobody uses, or one replaced by a script, is removed from the master
-  location and from every kit folder's copy. Leaving a stale skill in place is worse than having none, because the agent
-  still follows it.
+  location and from every kit folder's copy. Leaving a stale skill in place is worse than having none,
+  because Claude still follows it.
 
 ## 3. Boundaries between overlapping skills
 
@@ -70,17 +69,17 @@ explicitly build on the other ("Follow `coding-standards` first; this skill adds
 
 ## 4. Personal skills extend team skills; they never fork them
 
-People will have personal preferences: a favourite way of laying out a table, extra checks they like.
+People will have personal preferences: a favorite way of laying out a table, extra checks they like.
 Those belong in a **personal skill with its own name** in `~/.claude/skills/` (on Windows,
 `%USERPROFILE%\.claude\skills\`), never in an edited copy of the team skill.
 
 Two reasons:
 
 - **A same-named copy hides the team skill.** When a personal skill and a team skill in the kit folder have
-  the same name, Claude Code uses the personal one and silently drops the team skill for that person, so
-  the team's later fixes never reach them.
+  the same name, Claude Code uses the personal one and silently drops the team skill for that person. The
+  team's later fixes then never reach them.
 - **A renamed copy drifts.** If you copy `sas-conventions` to `my-sas-conventions` and edit it, the team's
-  later fixes never reach you, and the agent now sees two skills claiming the same task.
+  later fixes never reach you, and Claude now sees two skills claiming the same task.
 
 The pattern that works is a small add-on skill:
 
@@ -106,19 +105,19 @@ versions"). Without git, skills are shared as plain folders. The rule is **one c
 1. **Agree one master location** for team skills: a folder on the team's shared drive, for example
    `<shared drive>/claude-skills/`, with one subfolder per skill exactly as it appears in a kit folder
    (`sas-conventions/SKILL.md`, `sas-conventions/references/…`).
-2. **Each kit folder gets a copy.** Copy the skill folder into the kit folder's `.claude/skills/` (the
-   kit folder is the top folder, holding `CLAUDE.md`; never a project folder under `research/`) when the
-   kit is set up or the skill is needed. Copy the whole folder, not just `SKILL.md`, so the references
-   come too.
+2. **Each kit folder gets a copy.** Copy the skill folder into the kit folder's `.claude/skills/` when the
+   kit is set up or the skill is needed. The kit folder is the top folder, holding `CLAUDE.md`, never a
+   project folder under `research/`. Copy the whole folder, not just `SKILL.md`, so the references come
+   too.
 3. **Check currency by the footer.** Before relying on a kit folder's copy, compare its "Last updated"
    date (and "Written against" versions) with the master's. If the master is newer, replace that copy
    with a fresh one.
-4. **Never edit a kit folder's copy in place.** Propose the change to the owner, who updates the master;
-   then refresh the copy. If something must change urgently for one kit folder, tell the owner the same
+4. **Never edit a kit folder's copy in place.** Propose the change to the owner, who updates the master.
+   Then refresh the copy. If something must change urgently for one kit folder, tell the owner the same
    day.
 5. **Personal skills stay personal.** They live in your own `~/.claude/skills/`, not in the master folder.
 
-Avoid putting the master in a cloud-synced folder that can create "conflicted copy" duplicates; a plain
+Avoid putting the master in a cloud-synced folder that can create "conflicted copy" duplicates. A plain
 network share or a single owner's controlled folder is safer.
 
 **In git mode.** If Team settings say git, the team's repository can be the master location instead. The

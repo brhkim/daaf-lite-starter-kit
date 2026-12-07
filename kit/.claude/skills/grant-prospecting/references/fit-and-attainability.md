@@ -3,7 +3,7 @@
 How to judge whether a funder is worth pursuing for this project. Two separate questions, never blended
 into one number too early: **would this funder want this work** (fit), and **could this applicant
 realistically win it** (attainability). Value (award size, multi-year potential, strategic weight) is
-weighed on top. The scores are a sorting aid; the written rationale is what the user decides on.
+weighed on top. The scores are a sorting aid. The written rationale is what the user decides on.
 
 ## Contents
 
@@ -55,21 +55,21 @@ Fit total out of 15. A "Recent grants" score of 0 caps fit at "possible" whateve
 | **Relationship** | No connection | Indirect (peers funded, shared networks) | Organization already funded by them | Team member personally funded by this program, or an active conversation |
 | **Track record fit** | Team lacks the credentials the program expects (e.g., early-career-only program for senior team) | Partial | Meets expectations | Team's record is an obvious match for the program's past grantees |
 
-Attainability total out of 18. Unknown competitiveness is scored 1 or 2 with "not published" in the note;
-it is never left blank.
+Attainability total out of 18. Unknown competitiveness is scored 1 or 2 with "not published" in the note.
+It is never left blank.
 
 **Compute end-to-end odds.** When a funder publishes stage rates, multiply them and show the result: 8% of
 letters invited to a full proposal, times 20% of proposals funded, is about 1.6% from letter to award.
 Label the result "competitive" (15% or more), "hard" (5–15%) or "long shot" (under 5%), and never invent a
 rate.
 
-**Overhead matters by applicant type.** Foundation caps on indirect costs are often 10–15% (some pay none on
-small grants; a few, such as MacArthur, pay more), while university negotiated rates are often far higher
-and think tanks rarely have reserves to absorb a gap. Record each program's cap and the applicant's needed
-rate side by side (`grant-seeking-practice.md` section 6 has the published caps).
+**Overhead matters by applicant type.** Foundation caps on indirect costs are often 10–15%. Some pay none on
+small grants, and a few, such as MacArthur, pay more. University negotiated rates are often far higher, and
+think tanks rarely have reserves to absorb a gap. Record each program's cap and the applicant's needed rate
+side by side (`grant-seeking-practice.md` section 6 has the published caps).
 
 **One-at-a-time rules.** Some funders allow one pending application per investigator or one letter per
-cycle. A long-shot bid can then block a better-fitting one; say so when ranking.
+cycle. A long-shot bid can then block a better-fitting one. Say so when ranking.
 
 **Hyper-competitive is not the same as excluded.** A flagship national program scored 0 on competitiveness
 stays on the list as a long shot if fit is high, with the success rate quoted, so the user decides.
@@ -94,11 +94,11 @@ across a tier boundary when the evidence warrants it, and say why.
 
 ## 6. Reading between the lines
 
-Funders describe what they hope to achieve; their grants show what they actually buy. Triangulate:
+Funders describe what they hope to achieve. Their grants show what they actually buy. Triangulate:
 
-- **Strategy pages** say where the funder is going; **recent grants** say where it is. When they disagree,
-  a new strategy is probably rolling out: grants from the last 12 months are the better guide.
-- **Repeated phrases** are commitments; one-off phrases are decoration. Count how often a phrase recurs
+- **Strategy pages** say where the funder is going, and **recent grants** say where it is. When they
+  disagree, a new strategy is probably rolling out: grants from the last 12 months are the better guide.
+- **Repeated phrases** are commitments, and one-off phrases are decoration. Count how often a phrase recurs
   across the program page, the strategy document and grant descriptions.
 - **What the theory of change routes through** (practitioners, state policymakers, employers, families,
   the field of research) tells you which outputs they value. A funder whose theory runs through state

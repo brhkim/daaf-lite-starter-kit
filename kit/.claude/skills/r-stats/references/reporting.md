@@ -175,7 +175,7 @@ writexl::write_xlsx(tab, "output/tables/regression_table.xlsx")
 The cells in that table are already formatted text, rounded by modelsummary's
 `fmt` argument (for example `fmt = 3` for three decimals). Round once, there, at
 the very end. Do not round coefficients before building the table, and do not
-round the table's text again in Excel: two rounding steps can change the last
+round the table's text again in Excel. Two rounding steps can change the last
 digit (2.449 rounds to 2.45 and then to 2.5, but straight to 2.4). When the
 reviewer needs to recompute anything, also save the unrounded `broom::tidy()`
 output as a separate sheet or CSV.
@@ -296,7 +296,7 @@ datasummary_correlation(df)
 
 > **Reserved variable names.** marginaleffects refuses a data column named
 > `group`, and other names that match its output columns (`term`, `contrast`,
-> `estimate`, …) can collide; rename such columns before fitting (the examples
+> `estimate`, …) can collide. Rename such columns before fitting (the examples
 > below use `region`, not `group`).
 
 ```r
@@ -359,14 +359,17 @@ hypotheses(fit, joint = c("x1", "x2"))
 ```
 
 > **Caveats (marginaleffects 0.32.0).** Two forms that look natural but fail:
-> `hypotheses(avg_slopes(fit), "x1 = x2")` errors when a factor with 3+ levels
-> is in the model (two or more rows then share a `term` label, making the
-> column non-unique — use positional `b1`/`b2` indices instead), and
-> `hypotheses(avg_slopes(fit), joint = ...)` can error as singular (observed on
-> 0.32.0, although joint tests on effects objects are a documented use; if it
-> fails, run the joint test on the fitted model object as shown above). Because positional indices
-> depend on row order, inspect `avg_slopes()` output first and assert the order
-> (e.g. `stopifnot(s$term[1] == "x1")`) before relying on `b1`/`b2`.
+>
+> - `hypotheses(avg_slopes(fit), "x1 = x2")` errors when a factor with 3+ levels
+>   is in the model. Two or more rows then share a `term` label, making the
+>   column non-unique. Use positional `b1`/`b2` indices instead.
+> - `hypotheses(avg_slopes(fit), joint = ...)` can error as singular (observed on
+>   0.32.0), although joint tests on effects objects are a documented use. If it
+>   fails, run the joint test on the fitted model object as shown above.
+>
+> Because positional indices depend on row order, inspect `avg_slopes()` output
+> first and assert the order (e.g. `stopifnot(s$term[1] == "x1")`) before relying
+> on `b1`/`b2`.
 
 ### marginaleffects with Different Models
 

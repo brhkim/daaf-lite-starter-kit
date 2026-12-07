@@ -151,8 +151,8 @@ coeftest(fit, vcov = V_2way)
 sandwich applies G/(G-1) per clustering dimension and `coeftest()` then uses
 n - k degrees of freedom. Stata's multiway `regress`, `reghdfe` and fixest's
 default use the minimum cluster count instead (one G_min/(G_min-1) factor and
-G_min - 1 degrees of freedom), so two-way results from sandwich will not match
-them; use fixest (see the `fixest` skill) when you need to reproduce `reghdfe`.
+G_min - 1 degrees of freedom). So two-way results from sandwich will not match
+them. Use fixest (see the `fixest` skill) when you need to reproduce `reghdfe`.
 
 ### vcovCL Options
 

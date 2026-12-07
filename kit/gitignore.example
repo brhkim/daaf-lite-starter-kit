@@ -30,6 +30,10 @@ research/*/scripts/scratch/
 .claude/settings.local.json
 CLAUDE.local.md
 
+# Kit updates: the temporary folder and the backup folders that an update makes in the kit folder
+_daaf_lite_update/
+_update_backup_*/
+
 # Common operating-system and editor clutter
 .DS_Store
 Thumbs.db

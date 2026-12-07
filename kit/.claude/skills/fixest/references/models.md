@@ -141,9 +141,9 @@ avg_slopes(fit_nofe, variables = "x1")                          # estimate + std
 
 > **Caveat.** When the model has fixed effects, `vcov = FALSE` is the safe
 > setting and you get point estimates without SEs. If you need standard errors
-> on the AMEs, either drop the FE (as in `fit_nofe`, after checking that your
-> marginaleffects version reports them) or compute marginal effects on a
-> comparison model without absorbed FE, for example `glm()` (see the `r-stats`
+> on the AMEs, there are two ways. Drop the FE (as in `fit_nofe`, after checking
+> that your marginaleffects version reports them). Or compute marginal effects on
+> a comparison model without absorbed FE, for example `glm()` (see the `r-stats`
 > skill). This is a limitation of how marginaleffects treats fixest models, not
 > of the AME itself. marginaleffects 0.32.0 narrowed the restriction and 1.0.0
 > (September 2026) is the current release, so re-check this on your version.

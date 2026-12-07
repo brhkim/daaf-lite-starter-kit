@@ -22,7 +22,8 @@ last modification (POSIX ls, *_pubs-opengroup-org_ls_3a1e422e.md). -->
 Stata runs by full path and is waited for, with `/e` to run a do-file in batch and exit without a prompt.
 Unlike SAS, Stata works in the folder it was started in, so relative paths are fine. The executable is
 `StataSE-64.exe`, `StataMP-64.exe` or `StataBE-64.exe` by edition, usually in `C:\Program Files\Stata19`
-(or `StataNow19`); record the path as "Program paths and environments" in `SKILL.md` says (in `CLAUDE.local.md`).
+(or `StataNow19`). Record the path as "Program paths and environments" in `SKILL.md` says (in
+`CLAUDE.local.md`).
 
 **Windows** (one line):
 
@@ -48,33 +49,33 @@ and the command never returns. Verify the path and edition on your Mac.
 
 ## The log
 
-Stata writes its log, `04_x_a.log`, into the folder it ran in (on a Mac, check once whether that is the
-project folder or `scripts/`). Move it to the logs folder (Team settings in `CLAUDE.md`; default
-`output/logs/`), replacing any older log of the same name: `Move-Item -Force` on Windows (without `-Force`,
-PowerShell refuses to replace an existing file and the old log stays in place), `mv` on a Mac. Then check that
-the log's time stamp is from this run (the Windows command above prints it; on a Mac,
-`ls -l output/logs/04_x_a.log`): an older time means Stata did not run or the move failed, so the log is the
+Stata writes its log, `04_x_a.log`, into the folder it ran in. On a Mac, check once whether that is the
+project folder or `scripts/`. Move the log to the logs folder (Team settings in `CLAUDE.md`; default
+`output/logs/`), replacing any older log of the same name. Use `Move-Item -Force` on Windows and `mv` on a Mac.
+Without `-Force`, PowerShell refuses to replace an existing file, and the old log stays in place. Then check
+that the log's time stamp is from this run. The Windows command above prints it; on a Mac, use
+`ls -l output/logs/04_x_a.log`. An older time means Stata did not run or the move failed, so the log is the
 previous run's. Only then read it and look for `r(` error codes. Never report results from a run whose log
 shows one.
 
 ## A complete run in git mode
 
-In git mode the do-file keeps one name (`04_x.do`), so every rerun writes a log of the same name, and the
-commit goes into a companion file first, as `SKILL.md` ("Running scripts") explains for programs that write
-their own logs. The whole run is one command. On Windows:
+In git mode the do-file keeps one name (`04_x.do`), so every rerun writes a log of the same name. The commit
+goes into a companion file first, as `SKILL.md` ("Running scripts") explains for programs that write their own
+logs. The whole run is one command. On Windows:
 
 ```powershell
 Push-Location research/2026-11-04_Topic; $d = git status --porcelain -- scripts/04_x.do; if ($LASTEXITCODE -ne 0 -or $d) { "Not run: commit scripts/04_x.do first (or this folder is not in git)." } else { cmd /c "git rev-parse --verify HEAD > output\logs\04_x_commit.txt"; Start-Process -FilePath "C:\Program Files\Stata19\StataSE-64.exe" -ArgumentList '/e do scripts\04_x.do' -WorkingDirectory (Get-Location).ProviderPath -Wait -NoNewWindow; Move-Item -Force 04_x.log output\logs\04_x.log; (Get-Item output\logs\04_x.log).LastWriteTime }; Pop-Location
 ```
 
-On a Mac (Stata/SE; use the console or application program for your edition, as above):
+On a Mac, with Stata/SE (use the console or application program for your edition, as above):
 
 ```bash
 (cd research/2026-11-04_Topic && if d=$(git status --porcelain -- scripts/04_x.do) && [ -z "$d" ]; then git rev-parse --verify HEAD > output/logs/04_x_commit.txt && "/Applications/Stata/StataSE.app/Contents/MacOS/stata-se" -b do scripts/04_x.do; mv 04_x.log output/logs/04_x.log; ls -l output/logs/04_x.log; else echo "Not run: commit scripts/04_x.do first (or this folder is not in git)."; fi)
 ```
 
-(If Stata on your Mac leaves its log in `scripts/`, move it from there.) Then check the printed time stamp
-and read the log as above. The commit file and the log together say which version produced the results.
+If Stata on your Mac leaves its log in `scripts/`, move it from there. Then check the printed time stamp and
+read the log as above. The commit file and the log together say which version produced the results.
 
 ## The header and versions in Stata
 

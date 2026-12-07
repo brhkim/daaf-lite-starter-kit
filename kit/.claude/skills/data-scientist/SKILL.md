@@ -8,17 +8,22 @@ license: MIT
 # Data Scientist
 
 This skill is about *how to think and work* on a quantitative research question, not about any one
-library. It carries the methodological habits that keep policy analysis trustworthy: look at the data
-before trusting it, write down what the data means, check that every merge, filter and aggregation did
-what you intended, choose a method that fits the question, and report findings with honest uncertainty
-and language no stronger than the design supports. It applies equally to R, Python, Stata, SAS and
-SPSS, whichever the team works in, and it routes each task to the right tool and, where one exists, to a language skill
-that carries the syntax. Five references hold the detail: framing questions and talking with stakeholders,
-an exploratory data analysis (EDA) checklist, transformation validation, choosing methods, and
-visualization design. Open the reference the task needs; do not load all of them at once.
+library. It carries the methodological habits that keep policy analysis trustworthy:
 
-The user leads: the analyst makes the research decisions, and the agent's job is to do careful work,
-show its evidence, and check in at real decision points.
+- look at the data before trusting it
+- write down what the data means
+- check that every merge, filter and aggregation did what you intended
+- choose a method that fits the question
+- report findings with honest uncertainty, in language no stronger than the design supports
+
+It applies equally to R, Python, Stata, SAS and SPSS, whichever the team works in. It routes each task to the
+right tool and, where one exists, to a language skill that carries the syntax. Five references hold the detail:
+framing questions and talking with stakeholders, an exploratory data analysis (EDA) checklist, transformation
+validation, choosing methods, and visualization design. Open the reference the task needs, and do not load all
+of them at once.
+
+The user leads. The analyst makes the research decisions, and Claude's job is to do careful work, show its
+evidence, and check in at real decision points.
 
 ## Core principles
 
@@ -47,26 +52,26 @@ in one short line per language:
 - SAS: `proc contents data=work.x; run; proc means data=work.x n nmiss min max; run;`
 - SPSS: `DISPLAY DICTIONARY.` then `DESCRIPTIVES VARIABLES=ALL.`
 
-Look at the data only as `CLAUDE.md` allows (the header and a few rows at most), and profile it with a
-saved script that prints summaries (counts, types, missingness, ranges): anything a script prints is read
+Look at the data only as `CLAUDE.md` allows (the header and a few rows at most). Profile it with a saved
+script that prints summaries (counts, types, missingness, ranges), because anything a script prints is read
 into the conversation. Commands that print actual values (`head()`, `glimpse()`, `str()`, `list in 1/10`)
 are for those small, deliberate looks, never for whole files. For restricted data, apply the disclosure
-rules in Team settings (`CLAUDE.md`): for example, profiles print the 1st and 99th percentiles instead of
+rules in Team settings (`CLAUDE.md`). For example, profiles print the 1st and 99th percentiles instead of
 the minimum and maximum, which are single people's values. This principle applies when you are doing data
-work; when you are only summarizing earlier work into a report, do not start new data inspections.
+work. When you are only summarizing earlier work into a report, do not start new data inspections.
 
 Full checklist: `references/eda-checklist.md`.
 
 ### 2. Documentation first: know what the data means
 
-Before analysis, look for a data dictionary, codebook or schema, and learn where the data came from,
-how it was collected, what each column means in plain terms, and what the missing-value conventions
-are. Ask the user or the data owner when it is unclear. If no documentation exists, write a short data
-dictionary as you learn (the template is in `references/eda-checklist.md`) and save it in the project
-folder as `data/DATA_DICTIONARY.md`. For a dataset the team will use again, offer to onboard it as a
-data-source skill, as `research-orchestrator` (if installed) describes in "Building the team's knowledge", so
-the next project does not rediscover the same codes. A wrong reading of one column (cents taken as dollars, a fiscal year taken as a calendar year)
-can invalidate everything downstream.
+Before analysis, look for a data dictionary, codebook or schema. Learn where the data came from, how it was
+collected, what each column means in plain terms, and what the missing-value conventions are. Ask the user or
+the data owner when it is unclear. If no documentation exists, write a short data dictionary as you learn (the
+template is in `references/eda-checklist.md`), and save it in the project folder as `data/DATA_DICTIONARY.md`.
+For a dataset the team will use again, offer to onboard it as a data-source skill, as `research-orchestrator`
+(if installed) describes in "Building the team's knowledge". Then the next project does not rediscover the same
+codes. A wrong reading of one column (cents taken as dollars, a fiscal year taken as a calendar year) can
+invalidate everything downstream.
 
 ### 3. Validate every transformation
 
@@ -93,40 +98,54 @@ no stronger than the design supports. A plausible mechanism, or a stakeholder's 
 answer, does not by itself earn causal language. See `references/research-questions.md`.
 
 **Changes made after seeing results.** Do not, on your own, keep trying variants (another sample,
-specification, control set or measure) until one looks good or confirms what anyone hopes, and do not drop or
-soften a finding because it is unwelcome. Changing course after seeing results is often right: fixing a real
-bug, running robustness or sensitivity checks reported alongside the main result, exploring openly and
-labelling it as exploratory, or any change the researcher decides on (their call, as `CLAUDE.md` says in
-"Confirm before multi-step work, and ask before changing methods"; if the reason is not clear, ask for it so it
-can be recorded). When the user asks for variants, run them. What keeps it honest is disclosure: record each
-such change and its reason under "Key decisions" in `SESSION_NOTES.md` (a helper agent puts it in its report
-instead), keep every version, and say in the write-up how many variants were tried and which came after the
-results were seen, listing them in the notes or an appendix (`references/choosing-methods.md`, "Interpreting
-and stress-testing a model"). Why: a result chosen from several tries, reported alone, looks far stronger
-than it is.
+specification, control set or measure) until one looks good or confirms what anyone hopes. Do not drop or
+soften a finding because it is unwelcome. Changing course after seeing results is often right in these cases:
+
+- fixing a real bug
+- running robustness or sensitivity checks reported alongside the main result
+- exploring openly and labeling it as exploratory
+- any change the researcher decides on (their call, as `CLAUDE.md` says in "Confirm before multi-step work,
+  and ask before changing methods")
+
+If the researcher's reason for a change is not clear, ask for it so it can be recorded. When the user asks for
+variants, run them. What keeps it honest is disclosure:
+
+- Record each such change and its reason under "Key decisions" in `SESSION_NOTES.md`. A helper agent puts it in
+  its report instead.
+- Keep every version.
+- Say in the write-up how many variants were tried and which came after the results were seen. List them in
+  the notes or an appendix (`references/choosing-methods.md`, "Interpreting and stress-testing a model").
+
+Why: a result chosen from several tries, reported alone, looks far stronger than it is.
 
 **When the user disagrees with a result.** Take it seriously: recheck the code, the data and the reasoning,
 and say what you checked. Change the finding when the recheck finds an error or the user brings new evidence
 or context, and say which. If the evidence still points the other way, say so plainly and show it, then let
-the researcher decide; record the decision. Why: a finding that changes because someone pushed, not because
+the researcher decide. Record the decision. Why: a finding that changes because someone pushed, not because
 the evidence did, no longer describes the data.
 
 ### 5. Reproducibility through saved scripts
 
 Save the code to a file and run it from there with a log (`CLAUDE.md`). Scripts carry a header
 (intent, inputs, outputs, assumptions, what changed), print their validation numbers, and end by
-printing the software versions they used; versions follow lettered versions, or git mode if Team
-settings say git (`CLAUDE.md`, "Script versions"). The exact conventions are in the `coding-standards`
-skill (if installed). Name the method paper or package you relied on, and say whether you opened it in
-this conversation (`CLAUDE.md`, "Say what you actually checked").
+printing the software versions they used. Script versions follow the team's mode: lettered versions, or git
+mode if Team settings say git (`CLAUDE.md`, "Script versions"). The exact conventions are in the
+`coding-standards` skill (if installed). Name the method paper or package you relied on, and say whether you
+opened it in this conversation (`CLAUDE.md`, "Say what you actually checked").
 
 ### Check in with the user
 
 Balance rigor with usefulness: ask what decision the analysis informs and how precise it needs to be.
-Stop and check in when several valid methods exist with different tradeoffs, when an assumption would
-change the conclusions, when findings are surprising, when the scope is growing, or when you find a
-serious data quality problem. Frame it as a decision: "I could do A (benefit, cost) or B (benefit,
-cost); I recommend A because ... Does that fit your priorities?"
+Stop and check in when:
+
+- several valid methods exist with different tradeoffs
+- an assumption would change the conclusions
+- findings are surprising
+- the scope is growing
+- you find a serious data quality problem
+
+Frame it as a decision: "I could do A (benefit, cost) or B (benefit, cost); I recommend A because ... Does that
+fit your priorities?"
 
 ## Analysis workflow
 
@@ -134,7 +153,7 @@ cost); I recommend A because ... Does that fit your priorities?"
    What level of rigor is needed? (`references/research-questions.md`)
 2. **Assess the data's fitness.** Does it contain what the question needs? What are its limits?
    (`references/eda-checklist.md`)
-3. **Choose the method.** List the valid approaches and their tradeoffs; check with the user when
+3. **Choose the method.** List the valid approaches and their tradeoffs, and check with the user when
    there is a real choice. (`references/choosing-methods.md`)
 4. **Execute with validation.** Validate each step and record decisions as you go.
    (`references/transformation-validation.md`)
@@ -227,15 +246,20 @@ Before sharing results:
 
 ### Not covered here
 
-Deep causal methods (implementing regression discontinuity, synthetic control, matching and weighting
-estimators, modern staggered difference-in-differences estimators, causal machine learning, mediation),
-Bayesian modeling, survival analysis, geospatial and network analysis, qualitative analysis of
-interviews or open-ended text, and coding free text with a model are outside this skill. If the user
-needs one of them, say that no skill covers it, name the method papers and packages to consult (saying
-whether you opened them in this conversation, as `CLAUDE.md` asks in "Say what you actually checked"),
-and suggest that a specialist review the design. If the team will use the method again, offer to build a
-method skill for it, as `research-orchestrator` (if installed) describes in "Building the team's knowledge",
-so later work starts from checked sources. Text about people is handled as `CLAUDE.md` says, whatever the method.
+These are outside this skill:
+
+- deep causal methods (implementing regression discontinuity, synthetic control, matching and weighting
+  estimators, modern staggered difference-in-differences estimators, causal machine learning, mediation)
+- Bayesian modeling and survival analysis
+- geospatial and network analysis
+- qualitative analysis of interviews or open-ended text
+- coding free text with a model
+
+If the user needs one of them, say that no skill covers it. Name the method papers and packages to consult,
+and say whether you opened them in this conversation, as `CLAUDE.md` asks in "Say what you actually checked".
+Suggest that a specialist review the design. If the team will use the method again, offer to build a method
+skill for it, as `research-orchestrator` (if installed) describes in "Building the team's knowledge". Then later
+work starts from checked sources. Text about people is handled as `CLAUDE.md` says, whatever the method.
 
 ## Language routing
 
@@ -243,13 +267,13 @@ Teams differ: some work mainly in R or Python, others mainly in a statistical pa
 SPSS. Use the language the user is working in. When it is unclear, ask, and suggest the first of the team's
 languages in Team settings (`CLAUDE.md`), or the language of the existing code for work that will join it.
 Where a language skill exists, open it before giving tool-specific advice or writing code. Check that the
-package is installed; never install it without asking (`CLAUDE.md`). Some products are licensed modules (SAS/ETS,
-SPSS Complex Samples): check that the site has the module before relying on it. In SAS, `proc setinit; run;`
-lists the licensed products and their expiry dates in the log; `proc product_status; run;` lists the
-installed products and their versions.
+package is installed, and never install it without asking (`CLAUDE.md`). Some products are licensed modules
+(SAS/ETS, SPSS Complex Samples): check that the site has the module before relying on it. In SAS,
+`proc setinit; run;` lists the licensed products and their expiry dates in the log, and
+`proc product_status; run;` lists the installed products and their versions.
 
-The R column routes to skills; the other columns name commands at table depth. No skill carries Python, Stata,
-SAS or SPSS syntax, so check a command in the program's own documentation (Python package docs, Stata's help
+The R column routes to skills. The other columns name commands at table depth. No skill carries Python, Stata,
+SAS or SPSS syntax. So check a command in the program's own documentation (Python package docs, Stata's help
 files, SAS's documentation, IBM's Command Syntax Reference for SPSS) before relying on it.
 
 | Task | R | Python | Stata | SAS | SPSS |
@@ -297,6 +321,6 @@ All of these are part of this kit; use each one "if installed". The R skills for
 
 ## About this skill
 - Source: ported from DAAF (Data Analyst Augmentation Framework) `data-scientist` skill, commit 99ac264 (2026-11-03); adapted for Claude Code (the Claude Desktop app's Code tab); ported from daaf-copilot-lite.
-- Last updated: 2026-11-30. Written against: n/a (methodology only; no package versions assumed).
+- Last updated: 2026-12-03. Written against: n/a (methodology only; no package versions assumed).
 - Owner: <team to assign>. Boundaries: script conventions are in `coding-standards`; R syntax is in `tidyverse`, `ggplot2`, `fixest`, `tidymodels` and `r-stats`; plain-language reporting is in `science-communication`; project folders and session notes are in `research-orchestrator`.
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.

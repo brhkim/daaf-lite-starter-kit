@@ -5,9 +5,9 @@ outlines") and the user has accepted the offer of an outline.
 
 ## How to use it
 
-- Offer it; do not impose it. The user may prefer to carry on informally.
+- Offer it, and do not impose it. The user may prefer to carry on informally.
 - Load `data-scientist` first, if it is installed: the outline's approach and risks draw on it.
-- If the user wants the outline saved, write it to the project folder as `ADVISORY_OUTLINE_a.md`; a revision
+- If the user wants the outline saved, write it to the project folder as `ADVISORY_OUTLINE_a.md`. A revision
   becomes `ADVISORY_OUTLINE_b.md`, and earlier letters are kept.
 - When the outline is agreed, record its key decisions in `SESSION_NOTES.md` and carry on with the working loop.
 

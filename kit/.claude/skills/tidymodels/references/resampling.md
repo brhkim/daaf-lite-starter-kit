@@ -185,7 +185,7 @@ folds <- vfold_cv(train_data, v = 10, strata = income)
 ## Validation Set (Single Split)
 
 For large datasets where v-fold CV is too expensive. `validation_split()` was
-deprecated in rsample 1.2.0 in favour of `initial_validation_split()` (calling
+deprecated in rsample 1.2.0 in favor of `initial_validation_split()` (calling
 it now warns). The current pattern makes a three-way
 train/validation/test split, then derives the resample object:
 

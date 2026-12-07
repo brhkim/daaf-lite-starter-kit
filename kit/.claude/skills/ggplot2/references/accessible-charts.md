@@ -101,9 +101,9 @@ The other tools differ:
 
 Inside R, the `scales` labellers (`label_number()`, `label_percent()`) round with
 R's `round()`. `sprintf()` and `format()` round through the platform's C library
-rather than with `round()`'s algorithm (R's `?round` notes the two can differ),
-and neither is documented to round halves away from zero; check a few exact
-halves on your own laptop before relying on them to match SAS or Excel.
+rather than with `round()`'s algorithm (R's `?round` notes the two can differ).
+Neither is documented to round halves away from zero. Check a few exact halves
+on your own laptop before relying on them to match SAS or Excel.
 
 Usually this changes nothing visible. When a chart or table must reproduce a SAS
 table (or an Excel table whose rule you have checked) to the last digit, round

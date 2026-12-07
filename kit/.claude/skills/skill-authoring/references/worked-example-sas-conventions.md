@@ -7,20 +7,20 @@ or a survey-weights skill.
 
 ## The situation
 
-Suppose a small policy research team writes most of its analysis in SAS. Every new Claude session has to be told
-the same things: how permanent libraries are referenced, to check merges, to read the log properly. The
-kit's `coding-standards` skill already covers script headers, file names and versions, and the folder layout, so
-the new skill should add only what is specific to SAS.
+Suppose a small policy research team writes most of its analysis in SAS. Every new Claude session has to be
+told the same things: how permanent libraries are referenced, to check merges, to read the log properly. The
+kit's `coding-standards` skill already covers script headers, file names and versions, and the folder layout,
+so the new skill should add only what is specific to SAS.
 
 ## Step 1: skill, script or neither?
 
-The agent's recommendation to the user (Checkpoint 1):
+Claude's recommendation to the user (Checkpoint 1):
 
-> This should be a skill. It applies to every SAS program (frequent), the senior analyst can describe it
-> (definable), a draft that gets most conventions right is still useful, and the work involves reading
-> logs and judging which merges are risky, which a script cannot decide. One part *is* the same every
-> time, scanning the log for a fixed list of messages, so the skill could later call a small log-check
-> script. For now, a list of messages in a reference file is enough. Shall I go ahead?
+> This should be a skill. It applies to every SAS program (frequent), and the senior analyst can describe it
+> (definable). A draft that gets most conventions right is still useful. The work also involves reading logs
+> and judging which merges are risky, which a script cannot decide. One part *is* the same every time:
+> scanning the log for a fixed list of messages. So the skill could later call a small log-check script. For
+> now, a list of messages in a reference file is enough. Shall I go ahead?
 
 The user agrees.
 
@@ -29,13 +29,13 @@ The user agrees.
 **The process**, from a 20-minute walkthrough with the senior analyst of a recent program:
 
 1. Set the library references at the top, with paths relative to the project folder.
-2. Read raw inputs into `WORK`; never write back to the raw library.
+2. Read raw inputs into `WORK`. Never write back to the raw library.
 3. Sort, then merge, then check the counts.
 4. Run, then read the whole log before looking at any output.
-5. Save permanent outputs under a new dataset name; never overwrite a permanent dataset in place.
+5. Save permanent outputs under a new dataset name. Never overwrite a permanent dataset in place.
 
-**Reference material:** the team's one-page library-naming memo; a past program the analyst considers a
-good model; the team runs SAS 9.4M8.
+**Reference material:** the team's one-page library-naming memo, and a past program the analyst considers
+a good model. The team runs SAS 9.4M8.
 
 **Gotchas**, from "what does a new person get wrong?":
 
@@ -49,7 +49,7 @@ good model; the team runs SAS 9.4M8.
 
 ## Step 3: research and proposed rules
 
-The agent checked the installed version with a two-line saved program (`%put &SYSVLONG4;`), looked up the
+Claude checked the installed version with a two-line saved program (`%put &SYSVLONG4;`), looked up the
 SAS 9.4 documentation for the MERGE statement, the `MERGENOBY=` and `MSGLEVEL=` system options and the
 `DUPOUT=` option of PROC SORT, and proposed:
 
@@ -179,12 +179,12 @@ in your own logs. For example:
 
 ## Step 5: save, load and test
 
-- The user approved the draft (Checkpoint 3). The agent saved both files under
-  `.claude/skills/sas-conventions/`; the user had already read both files at Checkpoint 3.
-- `/skills` showed `sas-conventions` without a restart; "When would you use the sas-conventions
+- The user approved the draft (Checkpoint 3). Claude saved both files under
+  `.claude/skills/sas-conventions/`. The user had already read both files at Checkpoint 3.
+- `/skills` showed `sas-conventions` without a restart. "When would you use the sas-conventions
   skill?" returned the description's triggers.
 - **Real-work test, new session:** "the 2024 county file came in, can you add it to the panel program
-  and tell me if anything looks off". The skill was picked up. The program was right, but the agent
+  and tell me if anything looks off". The skill was picked up. The program was right, but Claude
   reported the merged counts *before* reading the log, and missed an overwritten variable.
 - **Revision:** the log review was moved before any reporting and turned into a checkpoint (as shown
   above). Retested twice on different tasks; both came out right.

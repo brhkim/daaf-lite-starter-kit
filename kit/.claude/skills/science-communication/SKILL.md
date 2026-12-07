@@ -7,9 +7,9 @@ license: MIT
 
 # Science Communication
 
-Translating technical data science findings for non-technical audiences, especially policy readers: legislative and agency staff, program leaders and decision makers who need the bottom line, how sure we are, and what it means for their decision. Covers audience analysis, narrative frameworks (Pyramid Principle, SCQA, AIDA), plain-language translation, executive summaries, policy briefs, causal language guidance, hedging and uncertainty communication, and accessibility standards. Use when presenting findings to stakeholders, writing executive summaries or policy briefs, communicating statistical results to non-statisticians, or reviewing a draft deliverable for clarity and audience fit. **Boundary with `data-scientist` and `ggplot2`:** the `data-scientist` skill handles chart design, encoding, color palettes and honest uncertainty in the analysis itself, and `ggplot2` handles chart code (both if installed); this skill covers *what story the chart tells and to whom*, not *how to build the chart*.
+This skill translates technical data science findings for non-technical audiences, especially policy readers. They include legislative and agency staff, program leaders and decision makers who need the bottom line, how sure we are, and what it means for their decision. The skill covers audience analysis, narrative frameworks (Pyramid Principle, SCQA, AIDA), plain-language translation, executive summaries, policy briefs, causal language guidance, hedging and uncertainty communication, and accessibility standards. Use it when presenting findings to stakeholders, writing executive summaries or policy briefs, communicating statistical results to non-statisticians, or reviewing a draft deliverable for clarity and audience fit. **Boundary with `data-scientist` and `ggplot2`:** the `data-scientist` skill handles chart design, encoding, color palettes and honest uncertainty in the analysis itself. The `ggplot2` skill handles chart code. Both apply if installed. This skill covers *what story the chart tells and to whom*, not *how to build the chart*.
 
-**Out of scope:** long-form academic manuscript voice (journal articles, working papers, dissertation chapters) is not covered by this kit. The academic audience profile in `audience-analysis.md` is there so you can tell a policy deliverable apart from a paper, not as manuscript guidance. If the user needs a manuscript, say that the guidance would come from general model knowledge. A team that writes papers can add its own manuscript skill with `workflow-extension` (if installed).
+**Out of scope:** this kit does not cover long-form academic manuscript voice (journal articles, working papers, dissertation chapters). The academic audience profile in `audience-analysis.md` is there so you can tell a policy deliverable apart from a paper, not as manuscript guidance. If the user needs a manuscript, say that the guidance would come from general model knowledge. A team that writes papers can add its own manuscript skill with `workflow-extension` (if installed).
 
 ## How to Use This Skill
 
@@ -33,7 +33,7 @@ The references live in `.claude/skills/science-communication/references/`. Open 
 3. **Reviewing a draft?** Go straight to `communication-review.md`
 4. **Concerned about equity or accessibility?** Read `accessibility-equity.md`
 
-**The reference-file routing in this skill applies to advisory and brainstorming turns as much as implementation.** Recommending an approach, reviewing a plan, or answering a question that touches a routed topic calls for reading the routed reference file just as much as drafting the deliverable does — the reference files carry curated caveats and audience-tested frameworks that this overview and general knowledge lack.
+**The reference-file routing in this skill applies to advisory and brainstorming turns as much as implementation.** Recommending an approach, reviewing a plan, or answering a question that touches a routed topic calls for reading the routed reference file, just as drafting the deliverable does. The reference files carry curated caveats and audience-tested frameworks that this overview and general knowledge lack.
 
 ## Quick Decision Trees
 
@@ -160,7 +160,7 @@ The AAAS communication framework captures this as **Goal → Audience → Messag
 
 4. **Show uncertainty honestly.** Hedging is not weakness — it is intellectual honesty. But hedge appropriately: too much hedging obscures the finding; too little overstates the evidence. Match your language to your inferential capacity.
 
-5. **Every deliverable gets reviewed.** Use the 10-point communication checklist before sharing anything. Communication errors — jargon leakage, causal overclaiming, missing the "so what" — are as consequential as analytical errors. Before that, trace every number in the draft to the output table or log it came from (the first branch of "Is this ready to share?"), and say in your briefing which numbers you checked and which you could not trace. A draft is not ready to share until this is done. Why: a number rounded from memory, swapped with its neighbour or found in no output can slip in at the drafting step, after every script was sound.
+5. **Every deliverable gets reviewed.** Use the 10-point communication checklist before sharing anything. Communication errors — jargon leakage, causal overclaiming, missing the "so what" — are as consequential as analytical errors. Before that, trace every number in the draft to the output table or log it came from (the first branch of "Is this ready to share?"). Say in your briefing which numbers you checked and which you could not trace. A draft is not ready to share until this is done. Why: a number rounded from memory, swapped with its neighbor or found in no output can slip in at the drafting step, after every script was sound.
 
 6. **Equity is not optional.** How you frame data about people reflects values. People-first language, equity-aware color choices, inclusive framing, and accessible design are baseline requirements, not enhancements.
 
@@ -168,7 +168,7 @@ The AAAS communication framework captures this as **Goal → Audience → Messag
 
 ## Where drafts go
 
-Save drafts and finished documents in `output/reports/` (or the folder Team settings name), in the deliverable formats in Team settings (`CLAUDE.md`). Until those are set, write a Markdown draft that the user turns into a Word document or slides. Save each revision as a new file with the next letter (`policy_brief_b.md` after `policy_brief_a.md`), so earlier drafts stay as the record. The user's originals stay read-only (`CLAUDE.md`): when the user hands over a Word document or slide deck to revise, write the revision as a new file in `output/reports/` and never save over theirs. Why: code that rewrites an Office file can drop formatting and tracked changes, and the user's copy may be the official record. Numbers in a deliverable follow the disclosure rules in Team settings (`CLAUDE.md`).
+Save drafts and finished documents in `output/reports/` (or the folder Team settings name), in the deliverable formats in Team settings (`CLAUDE.md`). Until those are set, write a Markdown draft that the user turns into a Word document or slides. Save each revision as a new file with the next letter (`policy_brief_b.md` after `policy_brief_a.md`), so earlier drafts stay as the record. The user's originals stay read-only (`CLAUDE.md`). When the user hands over a Word document or slide deck to revise, write the revision as a new file in `output/reports/`, and never save over theirs. Why: code that rewrites an Office file can drop formatting and tracked changes, and the user's copy may be the official record. Numbers in a deliverable follow the disclosure rules in Team settings (`CLAUDE.md`).
 
 ## Team voice and house rules
 
@@ -183,6 +183,6 @@ italic marker and the description with the team's answer.
 
 ## About this skill
 - Source: ported from DAAF (Data Analyst Augmentation Framework) `science-communication` skill, commit 99ac264 (2026-11-03); adapted for Claude Code (the Claude Desktop app's Code tab); ported from daaf-copilot-lite.
-- Last updated: 2026-11-30. Written against: n/a (writing guidance; no packages).
+- Last updated: 2026-12-03. Written against: n/a (writing guidance; no packages).
 - Owner: <team to assign>. Boundaries: `data-scientist` for the analysis, honest uncertainty in the numbers and chart design; `ggplot2` for chart code; long-form academic manuscripts are out of scope for this kit (a team can add a manuscript skill with `workflow-extension`); each if installed.
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.

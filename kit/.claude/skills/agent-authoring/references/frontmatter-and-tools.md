@@ -10,8 +10,8 @@ a team laptop first.
 
 - A Markdown file with YAML frontmatter, named `<agent-name>.md`, in `.claude/agents/`.
 - The agent's identity is its `name` field, not its file name or folder. Subfolders of `.claude/agents/`
-  are allowed and do not change the name; keep agents directly in `.claude/agents/` unless the team has
-  many. Two files with the same `name` in one folder: only one loads, and which one is not defined.
+  are allowed and do not change the name. Keep agents directly in `.claude/agents/` unless the team has
+  many. If two files in one folder have the same `name`, only one loads, and which one is not defined.
 - The body (everything after the frontmatter) becomes the agent's system prompt. It is loaded on every run,
   so keep it focused (most good agents are 100–250 lines).
 
@@ -30,13 +30,13 @@ On a name clash the higher-priority location wins:
 replaces the team's). A personal `code-scout` is simply not used in a kit folder that has one. Give personal
 agents distinct names. Never save a team agent inside a project folder under `research/`.
 
-**Live reload.** Claude Code watches `.claude/agents/` and `~/.claude/agents/`; a new or edited file is
-used at the next launch, with no restart. The exception: if the `agents` folder itself did not exist when
-the session started, start a new session.
+**Live reload.** Claude Code watches `.claude/agents/` and `~/.claude/agents/`. It uses a new or edited file
+at the next launch, with no restart. The exception: if the `agents` folder itself did not exist when the
+session started, start a new session.
 
 ## 3. Frontmatter fields
 
-Field names must match exactly (multi-word ones use camelCase, such as `maxTurns`); Claude Code ignores a
+Field names must match exactly (multi-word ones use camelCase, such as `maxTurns`). Claude Code ignores a
 field it does not recognize without reporting an error.
 
 ### The ones this kit uses
@@ -46,14 +46,14 @@ field it does not recognize without reporting an error.
 | `name` | none (**required**) | Equal to the file name without `.md`. At most 256 characters; may not contain `:` or start with `-` |
 | `description` | none (**required**) | What it does, when to use it, what it does not do. Short: every agent's description is in context on every turn, and Claude Code warns at start-up when they add up to more than 15,000 tokens |
 | `tools` | every tool available to agents, including `Agent` | Always list explicitly; see section 4 |
-| `skills` | none | Skills whose full `SKILL.md` is loaded into the agent at start-up (not their reference files). A missing skill is skipped quietly; a skill with `disable-model-invocation: true` cannot be preloaded |
+| `skills` | none | Skills whose full `SKILL.md` is loaded into the agent at start-up (not their reference files). A missing skill is skipped quietly. A skill with `disable-model-invocation: true` cannot be preloaded |
 | `model` | the session's model | Always `inherit`, so cost stays with the model the user chose. A pinned premium model costs more on every run and fails where the plan or organization does not offer it |
 
 ### Fields to leave out unless the team decides otherwise
 
 | Field | What it does | Why the kit leaves it out |
 |---|---|---|
-| `permissionMode` | Picks the agent's permission mode | Ignored when the session is in auto mode or Accept edits; in Manual mode it could loosen the user's check. The agent inherits the session's mode |
+| `permissionMode` | Picks the agent's permission mode | Ignored when the session is in Auto mode or Accept edits mode. In Manual mode it could loosen the user's check. The agent inherits the session's mode |
 | `hooks` | Scripts that run around the agent's tool calls | Project agents' hooks wait for workspace trust, and the hooks in `.claude/settings.json` already fire inside agents. The kit keeps hooks in one place |
 | `omitClaudeMd` | Starts the agent without `CLAUDE.md` | It would drop the kit's rules |
 | `memory` | Gives the agent its own notes across sessions | The kit keeps memory off; notes live in `SESSION_NOTES.md` |
@@ -86,9 +86,9 @@ tools: Read, Grep, Glob, Write, Edit, Skill
 ```
 
 List both `Bash` and `PowerShell` for an agent that runs scripts: the kit cannot know which one a computer
-has. An agent launches as long as at least one entry is a real tool; that an entry the computer lacks is
-skipped silently is expected but **check in your version**. Claude Code never gives agents its question tool,
-so an agent cannot ask the user anything whatever its list says.
+has. An agent launches as long as at least one entry is a real tool. An entry the computer lacks is expected
+to be skipped silently, but **check in your version**. Claude Code never gives agents its question tool, so
+an agent cannot ask the user anything, whatever its list says.
 
 ### Matching tools to the job
 
@@ -103,26 +103,27 @@ so an agent cannot ask the user anything whatever its list says.
 
 - Without `Write`, `Edit`, `Bash` and `PowerShell`, the agent cannot write files. That is the only hard
   guarantee an agent file gives.
-- With `Write` or `Edit`, "write only your report" is an instruction. In Manual mode, the prompt showing each
-  path is the user's check; in auto mode, the classifier reviews the agent's actions and its final report.
+- With `Write` or `Edit`, "write only your report" is an instruction. In Manual mode, the permission prompt
+  showing each path is the user's check. In Auto mode, the classifier reviews the agent's actions and its
+  final report.
 - With a shell tool, the agent can change any file through the shell, whatever its body says.
-- The kit's own protections (the rules and guards in `.claude/`) apply inside agents as everywhere, and the
-  kit turns Bypass permissions off, so there is always some check.
+- The kit's own protections (the rules and guards in `.claude/`) apply inside agents as everywhere. The kit
+  also switches off Bypass permissions mode, so there is always some check.
 
 ## 5. What the agent receives
 
 A custom agent receives, at start-up:
 
-- its own body, as its system prompt, with a few details about the working folder;
-- the task Claude wrote for it (its brief);
-- every `CLAUDE.md` the main conversation loads (the kit's included);
-- the full text of the skills in its `skills:` list;
-- a snapshot of git status, if the folder is in a git repository.
+- its own body, as its system prompt, with a few details about the folder the session opened (the kit folder)
+- the task Claude wrote for it (its brief)
+- every `CLAUDE.md` the main conversation loads (the kit's included)
+- the full text of the skills in its `skills:` list
+- a snapshot of git status, if the folder is in a git repository
 
 It does **not** receive the main conversation, the skills or files the main conversation already read, or
 the main conversation's memory. The kit's `CLAUDE.md` tells helper agents to treat the brief as the user's
 confirmed request and to stop and report back with any question. Claude's built-in `general-purpose` agent
-also reads `CLAUDE.md`; the built-in `Explore` and `Plan` agents do not, which is why the kit turns them off.
+also reads `CLAUDE.md`. The built-in `Explore` and `Plan` agents do not, which is why the kit turns them off.
 
 ## 6. Controlling automatic use
 
@@ -136,7 +137,7 @@ a deny rule `Agent(<agent-name>)` to `.claude/settings.json` (see `workflow-exte
 | How | Example |
 |---|---|
 | By name in a prompt (recommended) | "Use the code-scout agent to find where the county weights are computed." |
-| `@` in the prompt box | Type `@`, pick the agent from the list, and write the request; Claude runs that agent for the task |
+| `@` in the prompt box | Type `@`, pick the agent from the list, and write the request. Claude runs that agent for the task |
 | Automatically | Claude chooses an agent whose description fits (see section 6) |
 
 Each run is a separate set of model calls, and several agents at once multiply the cost, so the kit
@@ -152,12 +153,12 @@ launches one at a time unless the user asks for more.
    the folded form (`description: >-` with the text indented on the next lines) for long descriptions, and
    keep angle brackets out of the description.
 3. **Was the agents folder new?** If `.claude/agents/` was created during the session, start a new one.
-4. **Is another agent with the same name winning?** An organization agent wins over the kit's; the kit's
-   wins over a personal one.
+4. **Is another agent with the same name winning?** An organization agent wins over the kit's. The kit's
+   agent wins over a personal one.
 5. **It ignores the kit's rules:** check that the file does not set `omitClaudeMd`, and that the session was
    opened on the kit folder.
 6. **It cannot do something it needs** (run a script, write its report): its `tools` list is missing the
    tool, or names it with a typo.
-7. **It does things it should not:** remove the tool if possible; otherwise sharpen the "may and may not
+7. **It does things it should not:** remove the tool if possible. Otherwise, sharpen the "may and may not
    touch" section, and consider a protection in settings (`workflow-extension`, if installed).
 8. **It does not follow a skill:** check the skill is in its `skills:` list and spelled as its folder name.

@@ -66,16 +66,21 @@ Start from the relationship you want to show.
 | Map of rates | Choropleth of rates, never raw counts | Rates need denominators; small areas are noisy |
 
 **Small multiples.** With more than about five series, give each its own small panel with **the same
-axes** in every panel, ordered meaningfully (by value, not alphabetically), and labelled directly.
+axes** in every panel, ordered meaningfully (by value, not alphabetically), and labeled directly.
 
-**Avoid:** pie charts with more than three or four slices; dual axes (the scales create correlations
-that are not there; use two panels or index both series to a common base); 3D effects; rainbow color
-scales (perceptually uneven and hard for colorblind readers); spaghetti charts of many lines.
+**Avoid:**
+
+- pie charts with more than three or four slices
+- dual axes: the scales create correlations that are not there, so use two panels or index both series
+  to a common base
+- 3D effects
+- rainbow color scales (perceptually uneven and hard for colorblind readers)
+- spaghetti charts of many lines
 
 ## Honest scales
 
 - **Bars start at zero.** A bar encodes length; a truncated axis exaggerates differences. If zero
-  squeezes the variation out, switch to a dot plot, which may use a non-zero baseline if it is labelled.
+  squeezes the variation out, switch to a dot plot, which may use a non-zero baseline if it is labeled.
 - **Same scale across panels** that are meant to be compared. If a panel needs its own scale, say so in
   the panel label.
 - **Rates, not counts,** when the groups or places differ in size.
@@ -97,8 +102,8 @@ compound through every later step.
    from unrounded estimates; totals from unrounded components. Rounding two estimates and then
    subtracting can report a gap that does not exist.
 3. **Round once, in the step that produces the display table or chart label.** In SAS, use a display
-   format (`format rate percent8.1;`) in the reporting step, which changes only how the value prints;
-   avoid `round()` in a DATA step that writes data others will use. In R and Python, round inside the
+   format (`format rate percent8.1;`) in the reporting step, which changes only how the value prints.
+   Avoid `round()` in a DATA step that writes data others will use. In R and Python, round inside the
    table- or label-formatting step, not in the analysis data frame.
 4. **Choose precision to match the uncertainty.** A rate from a sample of 300 does not have a meaningful
    second decimal. As defaults: whole numbers for counts, one decimal for percentages, and two
@@ -131,7 +136,7 @@ compound through every later step.
   presentations. Subtitles carry the scope: population, period, N.
 - **Axis labels include units** ("Dollars per month", "Percent of eligible households"). If tick labels
   need rotating, turn the chart into a horizontal bar chart instead.
-- **Annotations:** one or two per chart (a reference line labelled "State average: 42%", a policy
+- **Annotations:** one or two per chart (a reference line labeled "State average: 42%", a policy
   date). Each must earn its place.
 - **Source notes** on every figure, in smaller text at the bottom: data source, years, sample
   restrictions, and the rounding or suppression note if one applies.

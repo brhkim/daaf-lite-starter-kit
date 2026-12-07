@@ -50,11 +50,11 @@ df <- read_parquet("data/schools.parquet", col_select = starts_with("enroll"))
 
 #### View-Safe Read for Parquet Written by Other Tools
 
-`read_parquet()` works directly on parquet files written from R, but files written
+`read_parquet()` works directly on parquet files written from R. But files written
 by some other tools (Python's polars is the usual source) may declare string
 columns as Arrow *view* types (`string_view`, `large_string_view`, `binary_view`).
 The R `arrow` binding reads these at the C++ layer but cannot convert them to R
-vectors directly — the plain `read_parquet(src)` call fails at the
+vectors directly. The plain `read_parquet(src)` call fails at the
 Table -> data.frame step with:
 
 ```
@@ -62,11 +62,11 @@ Error: cannot handle Array of type <utf8_view>
 ```
 
 This limitation is described for arrow 23.0.1.2, the version this skill was
-written against; arrow's release notes do not say whether later releases convert
+written against. arrow's release notes do not say whether later releases convert
 view types directly, so verify against your version. When that error appears, or
 when reading parquet from an outside source you did not write, use the
-**view-safe read**: read as an Arrow Table, cast any view
-columns to their materialized equivalents, then convert to a data frame. The cast
+**view-safe read**. Read as an Arrow Table, cast any view columns to their
+materialized equivalents, then convert to a data frame. The cast
 is a **no-op on files without view types**, so it is safe for every external read.
 
 ```r
@@ -101,14 +101,15 @@ Notes:
   `arrow`-binding limitation only.
 - **Int64 column mapping (general R-arrow behavior — not caused by the view
   cast):** R `arrow` maps a parquet `Int64` column to base R
-  `integer` when every value fits in 32 bits, and to `bit64::integer64` when any
-  value exceeds it (e.g., 12-digit school IDs reach ~720 billion). This is
-  value-exact, so no data is lost, but downstream joins and arithmetic on an
-  `integer64` column need `bit64`-aware handling (load `library(bit64)`; naive
-  `as.integer()` or mixing with plain-integer keys will overflow or mis-compare).
+  `integer` when every value fits in 32 bits. It maps the column to
+  `bit64::integer64` when any value exceeds that (e.g., 12-digit school IDs reach
+  ~720 billion). This is value-exact, so no data is lost. But downstream joins and
+  arithmetic on an `integer64` column need `bit64`-aware handling. Load
+  `library(bit64)`: naive `as.integer()` or mixing with plain-integer keys will
+  overflow or mis-compare.
 - **Large HTTP reads can time out.** arrow opens an `http(s)` URL through R's
   `url()` connection, which is subject to `getOption("timeout")` (default 60
-  seconds); readr uses the curl package when it is installed. For large or slow
+  seconds). readr uses the curl package when it is installed. For large or slow
   files, download first (`options(timeout = max(600, getOption("timeout")))`, then
   `download.file(url, "data/raw/<name>", mode = "wb")`, or
   `curl::multi_download()`), note the source URL and download date (for example
@@ -128,7 +129,7 @@ write_parquet(df, "data/output.parquet", compression = "gzip")
 ```
 
 R `arrow` does not write Arrow *view* types, so parquet files you write from R
-never contain `string_view`/`binary_view` columns — the view-safe read above is
+never contain `string_view`/`binary_view` columns. The view-safe read above is
 only needed for parquet that came from somewhere else.
 
 ### Arrow Dataset for Large/Multi-File Data
@@ -317,7 +318,7 @@ df_spss  <- read_sav("data/raw/survey.sav")                      # SPSS
 
 Things to know:
 
-- **Labelled values.** Variables with value labels arrive as `haven_labelled`
+- **Labeled values.** Variables with value labels arrive as `haven_labelled`
   columns: the codes are kept and the labels ride along. Use `as_factor()` to turn
   them into factors with the labels, or `zap_labels()` to drop the labels and keep
   plain codes. Decide deliberately; it changes what a join or a filter matches.
@@ -325,13 +326,13 @@ Things to know:
   without `catalog_file =`, `read_sas()` returns plain codes.
 - **Variable labels** (the descriptive text) are kept as an attribute; `glimpse()`
   does not show them, but `attr(df$var, "label")` does.
-- **Dates.** Dates with a recognised SAS or Stata date format usually arrive as
+- **Dates.** Dates with a recognized SAS or Stata date format usually arrive as
   `Date` (date-times as `POSIXct`, read as UTC); numbers without a date format stay
   numeric. Check with `sapply(df, class)` before doing date arithmetic (verify
   against your haven version).
 - **Missing values.** SAS and Stata special missing values (`.A` to `.Z` and `._`
   in SAS; `.a` to `.z` in Stata) are read
-  as `NA`, so `is.na()` is `TRUE` for all of them; haven keeps the letter as a tag
+  as `NA`, so `is.na()` is `TRUE` for all of them. haven keeps the letter as a tag
   (`na_tag()`). If the distinction between kinds of missing matters, check the
   haven documentation for your installed version before relying on it.
 - **Writing back.** `write_dta()` writes a Stata file and `write_xpt()` a SAS
@@ -339,7 +340,7 @@ Things to know:
   side reads it with `LIBNAME … XPORT`, which reads version 5, write
   `version = 5`, which needs column names of 8 characters or fewer; confirm the
   round trip in SAS. For a SAS colleague, a CSV with a short data dictionary is often
-  the least surprising hand-off.
+  the least surprising way to share the data.
 
 ---
 

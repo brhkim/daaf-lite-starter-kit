@@ -15,21 +15,21 @@ license: MIT
 
 # ggplot2
 
-R visualization with the grammar of graphics, ggplot2 4.0.x: geoms (point, line,
-bar, histogram, boxplot, violin, ribbon, tile, text), aesthetics, scales,
-coordinates, facets and themes, with the extensions patchwork (multi-panel
+This skill covers R visualization with the grammar of graphics, ggplot2 4.0.x: geoms
+(point, line, bar, histogram, boxplot, violin, ribbon, tile, text), aesthetics, scales,
+coordinates, facets and themes. It also covers the extensions patchwork (multi-panel
 figures), ggrepel (non-overlapping labels), ggridges (ridgeline plots) and ggdist
-(distributions and uncertainty). Use it for static, publication-quality figures
-from R. Two default rules apply to every chart: numbers are rounded once, at display
-time, from unrounded data; and charts are accessible by default. They are the kit's
-defaults: a team with its own figure standards may replace them. Data preparation
-belongs to `tidyverse`, chart-type and method choice to `data-scientist`, and
-audience framing to `science-communication` (each if installed).
+(distributions and uncertainty). Use it for static, publication-quality figures from R.
+Two default rules apply to every chart: numbers are rounded once, at display time, from
+unrounded data, and charts are accessible by default. They are the kit's defaults, and a
+team with its own figure standards may replace them. Data preparation belongs to
+`tidyverse`, chart-type and method choice to `data-scientist`, and audience framing to
+`science-communication` (each if installed).
 
 **Part of the optional R pack.** This skill is one of the kit's R skills (`tidyverse`, `ggplot2`,
-`fixest`, `r-stats` and `tidymodels`). A team that does not use R can remove their folders from
-`.claude/skills/` (`/kit-setup` parks them without deleting anything; see the README's "Making it yours"). Other skills mention them only "if installed",
-so nothing else breaks.
+`fixest`, `r-stats` and `tidymodels`). A team that does not use R can park them: `/kit-setup` moves
+their folders out of `.claude/skills/` without deleting anything (see "Making it yours" in
+`DAAF_LITE_README.md`). Other skills mention them only "if installed", so nothing else breaks.
 
 ## What is ggplot2?
 
@@ -46,22 +46,27 @@ so nothing else breaks.
   `coding-standards` says (if installed). The `tidyverse` skill (if installed)
   adds what is specific to running R.
 - **Save with `ggsave()`** to `output/figures/`. In a script, nothing appears on
-  screen; an unsaved plot is lost (or lands in a stray `Rplots.pdf`).
-- **Packages.** Check that the package is installed; never install it without
-  asking (`CLAUDE.md`). ggplot2 and scales usually come with the
-  tidyverse; patchwork, ggrepel, ggridges, ggdist and colorspace often do not.
-  Check with `packageVersion("ggrepel")` in a script.
+  screen. An unsaved plot is lost (or lands in a stray `Rplots.pdf`).
+- **Packages.** Check that the package is installed, and never install it without
+  asking (`CLAUDE.md`). ggplot2 and scales usually come with the tidyverse. The
+  packages patchwork, ggrepel, ggridges, ggdist and colorspace often do not. Check
+  with `packageVersion("ggrepel")` in a script.
 
 ## The Two Default Rules
 
 **1. Round once, at the end.** A label computed from already-rounded numbers, or
 rounded twice, can disagree with its table in the last digit (2.449 is 2.4, but
 2.449 → 2.45 → 2.5). AI-written chart code has made exactly this error before.
-So: compute every share, difference and total at full precision; round only in
-the `scales` labeller (`label_percent(accuracy = 0.1)`) or in one label column
-built right before plotting; never round a rounded number; use one precision per
-chart; and print the label table from the script. R's `round()` rounds an exact
-half to even (`round(2.5)` is 2). SAS's `ROUND` rounds it away from zero and
+So:
+
+- compute every share, difference and total at full precision
+- round only in the `scales` labeller (`label_percent(accuracy = 0.1)`) or in one
+  label column built right before plotting
+- never round a rounded number
+- use one precision per chart
+- print the label table from the script
+
+R's `round()` rounds an exact half to even (`round(2.5)` is 2). SAS's `ROUND` rounds it away from zero and
 adjusts ("fuzzes") near-halves, so 0.15 gives 0.2 in SAS where R may give 0.1.
 Stata's `round()` rounds an exact half up to the larger value (`round(-4.5)` is
 -4). Microsoft's documentation does not state Excel's rule for exact halves, so
@@ -69,15 +74,20 @@ check `=ROUND(2.5, 0)` and `=ROUND(-2.5, 0)` in the team's Excel. All of this
 matters when a chart must match their tables. Details and a matching helper:
 `references/accessible-charts.md` § 1. Rounding or suppressing small numbers to
 protect people is a separate step, set by the disclosure rules in Team settings
-(`CLAUDE.md`): the plotted data and its CSV follow them like any published table.
+(`CLAUDE.md`). The plotted data and its CSV follow them like any published table.
 
-**2. Accessible by default.** Colorblind-safe palettes (viridis or cividis for
-ordered data, BrBG or RdBu for diverging, Okabe-Ito for categories, gray plus one
-accent for emphasis; never rainbow); color always paired with shape, line type,
-labels or position; direct labels instead of legends where feasible; units on
-axes; bars from zero; title, subtitle and source note; caption text `grey40` or
-darker; a CSV of the plotted data with the same name, in `output/tables/`; alt text that states
-the finding. Details, code and a checklist: `references/accessible-charts.md`.
+**2. Accessible by default.** By default, every chart has:
+
+- colorblind-safe palettes, never rainbow: viridis or cividis for ordered data, BrBG
+  or RdBu for diverging, Okabe-Ito for categories, gray plus one accent for emphasis
+- color always paired with shape, line type, labels or position
+- direct labels instead of legends where feasible
+- units on axes, and bars from zero
+- a title, subtitle and source note, with caption text `grey40` or darker
+- a CSV of the plotted data with the same name, in `output/tables/`
+- alt text that states the finding
+
+Details, code and a checklist: `references/accessible-charts.md`.
 
 ## A Project Script, End to End
 
@@ -185,9 +195,9 @@ schemes; `labs(dictionary = ...)`; `theme(panel.widths, panel.heights)`; and
 multi-page PDFs from `ggsave()` with a list of plots.
 
 ggplot2 4.0.3 (newer than the version this skill was written against) adds
-`geom_boxplot(quantile.type = 2)`, documented as matching SAS's default
+`geom_boxplot(quantile.type = 2)`. It is documented as matching SAS's default
 percentile definition (PCTLDEF=5), so box plots can show the same quartiles as
-SAS (ggplot2 4.0.3 or later; check `packageVersion("ggplot2")`).
+SAS. It needs ggplot2 4.0.3 or later; check `packageVersion("ggplot2")`.
 
 ## How to Use This Skill
 
@@ -202,9 +212,9 @@ SAS (ggplot2 4.0.3 or later; check `packageVersion("ggplot2")`).
 | `references/extensions.md` | patchwork, ggrepel, ggridges, ggdist | Multi-panel figures, crowded labels, distributions |
 | `references/gotchas.md` | 4.0 migration, common errors, factor order, saving and sizing | Debugging or reviewing plot code |
 
-The references apply to advice as much as to code: when recommending a chart or
+The references apply to advice as much as to code. When recommending a chart or
 reviewing someone's figure, open the relevant reference rather than relying on
-memory, because they carry the version-specific details.
+memory, because the references carry the version-specific details.
 
 ## Quick Decision Trees
 
@@ -306,7 +316,7 @@ When figures in a deliverable come from ggplot2, name it in the software note
 (`citation("ggplot2")` prints the reference for the installed version). Name the
 method paper or package you relied on, and say whether you opened it in this
 conversation (`CLAUDE.md`, "Say what you actually checked"). A chart's own source
-note follows the same rule: cite only a source that was opened in this
+note follows the same rule. Cite only a source that was opened in this
 conversation or that the user provided, and mark any other "unverified: check
 before citing".
 
@@ -315,6 +325,6 @@ before citing".
 
 ## About this skill
 - Source: ported from DAAF (Data Analyst Augmentation Framework) `ggplot2` skill, commit 99ac264 (2026-11-03); adapted for Claude Code (the Claude Desktop app's Code tab); ported from daaf-copilot-lite. The rounding and accessibility guidance draws on DAAF's `data-scientist` visualization standards and `science-communication` accessibility guidance.
-- Last updated: 2026-11-29. Written against: ggplot2 4.0.2 (R 4.5.3); extension package versions were not stated in the source.
+- Last updated: 2026-12-03. Written against: ggplot2 4.0.2 (R 4.5.3); extension package versions were not stated in the source.
 - Owner: <team to assign>. Boundaries: `tidyverse` to prepare the plotted data; `data-scientist` to choose the chart type and analysis; `science-communication` for audience, framing and alt-text wording; `r-stats` for the models behind plotted estimates (each if installed).
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.

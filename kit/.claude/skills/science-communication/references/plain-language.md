@@ -183,7 +183,7 @@ While the IPCC framework was designed for climate science, its two-dimensional a
 
 Choosing the right linking language is one of the most consequential decisions in research communication. The wrong word can either overstate your evidence (implying causation from correlation) or understate it (hedging a well-identified causal effect into meaninglessness).
 
-This section is the lay- and policy-audience guide. The tier labels in its tables mark how strong a claim each design supports: T0 description, T1 association, T2 a causal effect under a named assumption, T3 a causal effect from a randomized trial, and M a mechanism claim backed by a formal mediation analysis. The analyst-facing guidance is in the `data-scientist` skill (`references/research-questions.md`, if installed). When you write a plain-language summary or policy brief, keep every claim at or below the strength the design supports.
+This section is the lay- and policy-audience guide. The tier labels in its tables mark how strong a claim each design supports. T0 is description, and T1 is association. T2 is a causal effect under a named assumption, and T3 is a causal effect from a randomized trial. M is a mechanism claim backed by a formal mediation analysis. The analyst-facing guidance is in the `data-scientist` skill (`references/research-questions.md`, if installed). When you write a plain-language summary or policy brief, keep every claim at or below the strength the design supports.
 
 ### The Core Distinction
 

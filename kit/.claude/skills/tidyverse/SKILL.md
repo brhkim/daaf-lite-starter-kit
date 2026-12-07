@@ -16,19 +16,19 @@ license: MIT
 
 # Tidyverse
 
-R data manipulation with the core tidyverse packages: dplyr (verb-based
-transformation), tidyr (reshaping and tidying), readr (delimited files), purrr
-(iteration over lists), stringr (strings), forcats (factors) and lubridate (dates),
-plus readxl for Excel, haven for SAS/Stata/SPSS files, arrow for parquet, and
-data.table as a high-performance alternative for very large data. Use it whenever
-the work is in R and involves loading, cleaning, joining, reshaping or summarizing
-data. Charts belong to `ggplot2`, models and tests to `r-stats`, `fixest` or
-`tidymodels`, and the choice of method to `data-scientist` (each if installed).
+This skill covers R data manipulation with the core tidyverse packages: dplyr (verb-based
+transformation), tidyr (reshaping and tidying), readr (delimited files), purrr (iteration
+over lists), stringr (strings), forcats (factors) and lubridate (dates). It also covers
+readxl for Excel, haven for SAS/Stata/SPSS files, arrow for parquet, and data.table as a
+high-performance alternative for very large data. Use it whenever the work is in R and
+involves loading, cleaning, joining, reshaping or summarizing data. Charts belong to
+`ggplot2`, models and tests to `r-stats`, `fixest` or `tidymodels`, and the choice of method
+to `data-scientist` (each if installed).
 
 **Part of the optional R pack.** This skill is one of the kit's R skills (`tidyverse`, `ggplot2`,
-`fixest`, `r-stats` and `tidymodels`). A team that does not use R can remove their folders from
-`.claude/skills/` (`/kit-setup` parks them without deleting anything; see the README's "Making it yours"). Other skills mention them only "if installed",
-so nothing else breaks.
+`fixest`, `r-stats` and `tidymodels`). A team that does not use R can park them: `/kit-setup` moves
+their folders out of `.claude/skills/` without deleting anything (see "Making it yours" in
+`DAAF_LITE_README.md`). Other skills mention them only "if installed", so nothing else breaks.
 
 ## What is the tidyverse?
 
@@ -55,15 +55,15 @@ what is specific to R.
   lettered versions, or git mode if Team settings say git (`CLAUDE.md`, "Script
   versions").
 - **What reaches the log.** The standard run command keeps both of R's output
-  streams, so everything the script prints reaches the log: `cat()` and
-  `print()` output, and also `message()` text and warnings, which R writes to its
-  error stream. Print every check a reviewer should see: a value that is computed
-  but never printed leaves no evidence. End with `sessionInfo()`, which records
+  streams, so everything the script prints reaches the log. That includes `cat()`
+  and `print()` output, and also `message()` text and warnings, which R writes to
+  its error stream. Print every check a reviewer should see: a value that is
+  computed but never printed leaves no evidence. End with `sessionInfo()`, which records
   the R version and every attached package's version.
 - **New folders.** A script that writes to a folder outside the standard project
   layout creates it first:
   `dir.create("output/maps", recursive = TRUE, showWarnings = FALSE)`.
-- **Packages.** Check that the package is installed; never install it without
+- **Packages.** Check that the package is installed, and never install it without
   asking (`CLAUDE.md`). In R, a small probe saved in `scripts/scratch/` does it:
 
 ```r
@@ -75,7 +75,7 @@ for (p in pkgs) {
 }
 ```
 
-- **Data.** The user's originals stay read-only (`CLAUDE.md`): read from
+- **Data.** The user's originals stay read-only (`CLAUDE.md`). Read from
   `inputs/` or `data/raw/`, and write new files under `data/processed/` or
   `output/tables/`. Look at the data only as `CLAUDE.md` allows (the header and a
   few rows at most), and profile it with a saved script.
@@ -227,10 +227,10 @@ Three differences that silently change results:
   `filter()` drops the row. To reproduce the SAS or Stata result, say so
   explicitly: `filter(x < 5 | is.na(x))`.
 - **Many-to-many merges.** A SAS `MERGE` with duplicate keys on both sides pairs
-  rows by position within the BY group, and so does Stata's `merge m:m` (which
-  Stata's own manual calls "a bad idea"; `joinby` gives every combination).
-  dplyr returns every combination (and warns). Declare the expected cardinality with `relationship = "many-to-one"` so
-  a surprise duplicate stops the script.
+  rows by position within the BY group. So does Stata's `merge m:m`, which Stata's
+  own manual calls "a bad idea" (`joinby` gives every combination). dplyr returns
+  every combination, and warns. Declare the expected cardinality with
+  `relationship = "many-to-one"`, so a surprise duplicate stops the script.
 - **Grouping persists.** `group_by()` stays on until removed, unlike a `BY`
   statement that ends with its step. Prefer `.by =`, which applies to one step.
 
@@ -256,7 +256,7 @@ Three differences that silently change results:
 | String detect | `str_detect(x, "pattern")` | stringr |
 | Parse date | `ymd("2024-01-15")` | lubridate |
 
-**The pipe.** The table shows the function-call form; in a pipeline the data frame
+**The pipe.** The table shows the function-call form. In a pipeline the data frame
 moves in front: `filter(df, x > 5)` is `df |> filter(x > 5)`. Follow the pipe
 choice in `coding-standards` (if installed); these examples use `|>`.
 
@@ -274,9 +274,9 @@ if installed) can see them:
 4. **NA counts** per column (`colSums(is.na(df))`) and how many rows a
    `na.rm = TRUE` summary silently skipped.
 5. **Types** with `sapply(df, class)`: IDs read as numbers lose leading zeros,
-   and numbers read as text sort wrongly. (`glimpse(df)` also prints the first
-   values of every column, so it is a look at the data, not only at its types:
-   use it only as `CLAUDE.md` allows.)
+   and numbers read as text sort wrongly. `glimpse(df)` also prints the first
+   values of every column, so it is a look at the data, not only at its types.
+   Use it only as `CLAUDE.md` allows.
 6. **Grouping** with `group_vars(df)` if anything looks computed "within" groups.
 
 `references/gotchas.md` explains each failure mode with examples.
@@ -294,6 +294,6 @@ collection's paper:
 
 ## About this skill
 - Source: ported from DAAF (Data Analyst Augmentation Framework) `tidyverse` skill, commit 99ac264 (2026-11-03); adapted for Claude Code (the Claude Desktop app's Code tab); ported from daaf-copilot-lite.
-- Last updated: 2026-11-29. Written against: dplyr 1.2.1, tidyr 1.3.2, readr 2.2.0, purrr 1.2.2, stringr 1.6.0, forcats 1.0.1, lubridate 1.9.5, data.table 1.18.2.1, arrow 23.0.1.2 (R 4.5.3).
+- Last updated: 2026-12-03. Written against: dplyr 1.2.1, tidyr 1.3.2, readr 2.2.0, purrr 1.2.2, stringr 1.6.0, forcats 1.0.1, lubridate 1.9.5, data.table 1.18.2.1, arrow 23.0.1.2 (R 4.5.3).
 - Owner: <team to assign>. Boundaries: `ggplot2` for charts; `r-stats` for base-R models and classical tests; `fixest` for fixed-effects, panel and difference-in-differences regressions; `tidymodels` for predictive machine-learning workflows; `data-scientist` for choosing the analysis; `coding-standards` for script conventions (each if installed).
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.

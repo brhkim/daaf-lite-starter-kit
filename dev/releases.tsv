@@ -1,0 +1,5 @@
+# Published releases of daaf-lite-starter-kit, oldest first: one line per release, appended after publishing and
+# never edited. Columns (tab-separated): version, date published, SHA-256 of the release zip, files in the kit.
+# UPDATE_FOR_AGENTS.md's "Earlier releases" table and dev/check_kit.sh (G12, G13) read this file.
+v0.1.0-rc.1	2026-11-30	9eb7f9f9f73504c25b3bd0a2a1c2adc824d411831807d7856609ed628b7116a7	128
+v0.1.0-rc.2	2026-12-07	863375e21d09623b66c9cb0ac5ef155b299c44c4af97c5d46a6a118311b5e7bd	128

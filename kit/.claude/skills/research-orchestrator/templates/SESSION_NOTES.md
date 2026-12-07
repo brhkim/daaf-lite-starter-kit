@@ -49,7 +49,7 @@
 
 ## Handoff
 
-<!-- What a fresh conversation needs to read and do first. -->
+<!-- What a new session needs to read and do first. -->
 - Read first: <this file, then the newest scripts and reports by path>
 - Next step: <the single next thing to do>
 - Watch out for: <known traps, settled decisions not to reopen>

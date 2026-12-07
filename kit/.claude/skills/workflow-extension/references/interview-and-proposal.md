@@ -10,7 +10,7 @@ practice added. They are a bank, not a form: ask only those whose answers could 
 design, a few at a time, and skip what the user has already said. Rough notes, bullet points and dictated
 answers all work, and the user does not need to answer everything at once.
 
-Tell the user at the start: "Share only files and information you are authorised and comfortable to share
+Tell the user at the start: "Share only files and information you are authorized and comfortable to share
 with Claude. For data, describe its structure (column names, codes, row counts) rather than pasting rows."
 
 ### Task and intended outcome
@@ -53,18 +53,19 @@ with Claude. For data, describe its structure (column names, codes, row counts) 
 
 ### Constraints (from DAAF's practice)
 
-- Does it touch sensitive or person-level data, or text about identifiable people? Where may that data go,
-  and do Team settings allow it (`CLAUDE.md`)?
+- Does it touch sensitive or person-level data, or text about people (identifiable, or non-public and
+  de-identified)? Where may that data go? If it is not public, or is restricted or confidential, do Team
+  settings allow it (`CLAUDE.md`)?
 - Which languages and tools are involved: R, Python, Stata, SAS, SPSS, Excel?
 - Must it work on Windows and Mac?
-- How much AI credit is acceptable per use? (This decides whether an agent is affordable.)
+- How much plan usage is acceptable per use? (This decides whether an agent is affordable.)
 - Who must approve the change, and who will own it afterwards?
 - Has this been tried before? What happened? (Check earlier `research/*_Extension_*` folders.)
 
 ### Optional: outside sources
 
 - Are there trusted sources online (official documentation, professional standards, practitioner guides)
-  worth checking for best practice? If web access is available in this session, offer to look; if not, say
+  worth checking for best practice? If web access is available in this session, offer to look. If not, say
   so and work from the user's material.
 
 ## 2. Turning answers into a mechanism
@@ -85,7 +86,8 @@ them over so the user is not asked again.
 ## 3. Proposal template
 
 Save as `PROPOSAL_a.md` in `research/YYYY-MM-DD_Extension_<Name>/`. A revision after feedback is
-`PROPOSAL_b.md`; keep earlier letters. Keep it to about a page; a one-line change needs only a few lines.
+`PROPOSAL_b.md`. Keep earlier letters. Keep the proposal to about a page. A one-line change needs only a few
+lines.
 
 ```markdown
 # Proposal: <short name>  (YYYY-MM-DD)
@@ -110,7 +112,7 @@ Proposed change to <shared file>:
     Remove: <exact lines, or "nothing">
     Add:    <exact lines>
 
-Ripple: <other files the change must touch: routing tables, README, counts, neighbours' boundaries.>
+Ripple: <other files the change must touch: routing tables, README, counts, neighbors' boundaries.>
 
 ## Cost
 <Context every turn / plan usage per use / upkeep, in plain words.>

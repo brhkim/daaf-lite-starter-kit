@@ -423,6 +423,15 @@ for sh, line in fenced(os.path.join(BUILD, "INSTALL_FOR_AGENTS.md")):
     expect ="ask" if line.startswith(("Remove-Item -Recurse", "rm -rf")) else "none"
     install_rows.append((sh, expect, line))
 
+# Commands from UPDATE_FOR_AGENTS.md exactly as written, with its placeholders (BASE_VERSION, BASE_SHA256, DOC_PATH,
+# NEW_ZIP_PATH, BASE_ZIP_PATH, BACKUP_FOLDER) left in place, as dev/check_kit.sh (G12) normalizes them. The two
+# commands that delete the temporary folder must ask; every other command must get no opinion.
+UPDATE_DELETES = ("rm -rf _daaf_lite_update", "Remove-Item -Recurse -Force _daaf_lite_update")
+update_rows = []
+for sh, line in fenced(os.path.join(BUILD, "UPDATE_FOR_AGENTS.md")):
+    line = re.sub(r"\b[0-9a-f]{64}\b", "PENDING_SHA256", line)  # as for the install rows
+    update_rows.append((sh, "ask" if line in UPDATE_DELETES else "none", line))
+
 # Every fenced run command in the shipped kit documents, exactly as written.
 doc_rows = []
 for root, _dirs, files in os.walk(KIT):
@@ -474,6 +483,14 @@ add("P-N", "ps", "none", ps_none)
 add("P-A", "ps", "ask", ps_ask)
 add("P-D", "ps", "deny", ps_deny)
 add("P-F", "ps", "none", ps_failopen)
+# Last, so that adding update commands only appends rows. The deletion cases need the folder to exist.
+for sh, expect, c in update_rows:
+    assert '\t' not in c and '\n' not in c, c
+n_u = {"bash": 0, "ps": 0}
+for sh, expect, c in update_rows:
+    n_u[sh] += 1
+    fix = "_daaf_lite_update/UPDATE_FOR_AGENTS.md" if expect == "ask" else "-"
+    rows.append((f"{'B-U' if sh == 'bash' else 'P-U'}{n_u[sh]:02d}", sh, expect, fix, c))
 
 header = [
     "# daaf-lite guard test battery. Tab-separated columns: id, shell (bash or ps), expect (deny, ask or none),",

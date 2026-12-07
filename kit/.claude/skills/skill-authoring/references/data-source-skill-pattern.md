@@ -18,9 +18,10 @@ Claude loads it, like anything else in the conversation. So, for any dataset tha
 - **No data values.** No rows, no examples taken from real records, no person-level values, no small-cell
   counts, no lists of real identifiers. Describe structure: variable names, types, code lists published in
   the documentation, row counts at most when the data owner allows them.
-- **Check the data use agreement first.** Work with such data at all only if Team settings allow it
-  (`CLAUDE.md`). Some agreements treat the file layout, the variable list or suppression thresholds as
-  confidential too. If the agreement does not settle it, ask the data owner before writing anything down.
+- **Check the data agreement first** (a data use agreement or license, an ethics or IRB approval, or a ruling
+  by your privacy or security office). Work with such data at all only if Team settings in `CLAUDE.md` allow
+  it. Some agreements treat the file layout, the variable list or suppression thresholds as confidential
+  too. If the agreement does not settle it, ask the data owner before writing anything down.
 - **Limit who gets the skill.** Keep it out of any copy of the kit shared outside the people the agreement
   covers: as a personal skill (`~/.claude/skills/`), or only in those people's kit folders. Do not put it in
   a kit zip that goes to others.
@@ -34,52 +35,63 @@ For public data, the skill can quote the public documentation freely; still neve
 Write one when the same dataset comes up in several projects, and the team keeps re-explaining its codes,
 universes, weights or quirks. A one-off file needs only the project's `data/DATA_DICTIONARY.md` (see the
 `data-scientist` skill's EDA checklist, if installed). The onboarding below produces that dictionary either
-way; the skill is the extra step for data that recurs.
+way. The skill is the extra step for data that recurs.
 
 ## Onboarding a dataset: the light version
 
 This is a pared-down form of DAAF's Data Onboarding mode: the same order and the same checks, run in one
 project folder by the main conversation, with no helper agents. It is for tabular data (rows and columns:
-CSV, Excel, Stata, SAS or SPSS files, database extracts); interview transcripts and other text about people
-follow `CLAUDE.md`'s rules for such text instead. Do the steps in order; each feeds the next.
+CSV, Excel, Stata, SAS or SPSS files, database extracts). Interview transcripts and other text about people
+follow `CLAUDE.md`'s rules for such text instead. Do the steps in order: each feeds the next.
 
 1. **Sensitivity first.** Before opening any data file, check Team settings (`CLAUDE.md`, "Data rules"): may
-   this data be processed here? If nobody has answered yet, ask once, as Team settings say. If it may not, take
-   the **local route**: Claude writes the profile scripts from the public documentation, and the user runs them
+   this data be processed here? Data about people that is not public needs the data agreement even when it
+   is de-identified: a de-identified copy lowers the risk but is not a way around the agreement. If nobody
+   has answered yet, ask once, as Team settings say. If the data may not be processed here, take the
+   **local route**: Claude writes the profile scripts from the public documentation, and the user runs them
    and reads the summaries outside Claude Code. The user brings summaries back into the conversation only if
    Team settings record that the data agreement allows aggregate summaries of this data to be sent to this
-   service (record that in "Data agreement" with `/kit-setup`), and only after checking them against the
-   minimum cell size. Otherwise onboard from the public documentation alone. Never ask the user to paste rows.
-2. **Intake,** in one message: the files and their format; whether there is one file, several with the same
-   columns (one per year or per state), or several linked files at different levels (schools and districts,
-   persons and households) and the keys that link them; the documentation (codebook, user guide, record
-   layout, errata and release notes), with each one's title, date or version, and location; the columns that
-   matter most; known exclusions (populations, years or places the data does not cover); what the team
-   uses the data for; past projects' `data/DATA_DICTIONARY.md` files and profile scripts for this data; and
-   the expert's gotchas ("Which codes have tripped people up? Which years cannot be compared? Which weight do
-   we use, and why? What does a wrong number from this file usually look like?"). Skim the documentation's
-   contents now, so the scope checkpoint can name it, and check that no skill of the intended name exists.
+   service, and only after checking them against the minimum cell size. To record that permission, fill in
+   "Data agreement" with `/kit-setup`. Otherwise onboard from the public documentation alone. Never ask the
+   user to paste rows.
+2. **Intake,** in one message, covering:
+   - the files and their format
+   - how they relate: one file, or several with the same columns (one per year or per state), or several
+     linked files at different levels, such as schools and districts or persons and households, with the
+     keys that link them
+   - the documentation (codebook, user guide, record layout, errata and release notes), with each one's
+     title, date or version, and location
+   - the columns that matter most, and known exclusions (populations, years or places the data does not
+     cover)
+   - what the team uses the data for
+   - past projects' `data/DATA_DICTIONARY.md` files and profile scripts for this data
+   - the expert's gotchas ("Which codes have tripped people up? Which years cannot be compared? Which weight
+     do we use, and why? What does a wrong number from this file usually look like?")
+
+   Skim the documentation's contents now, so the scope checkpoint can name it. Check that no skill of the
+   intended name exists.
 3. **Checkpoint: scope** (below). Then copy the files into the project's `data/raw/` (or write a
    `POINTER.md`), as `research-orchestrator` describes.
-4. **Read the documentation (never the data rows: the profile scripts do that)** and list the claims you can
-   check against the file: the number of columns and rows, each column's type, the meaning of each code, and
-   the universe of each item (the people or units it applies to).
-5. **Profile in four parts,** each a numbered script in `scripts/` (lettered, or committed in git mode) that
-   prints summaries only (follow the `data-scientist` EDA checklist):
-   - **A. Structure:** how the file loads (encoding, delimiter or sheet, value labels in Stata, SAS or SPSS
-     files, identifiers kept as text so leading zeros survive); files and record types, row and column
-     counts, types, missing rates, unique counts.
+4. **Read the documentation, never the data rows.** The profile scripts read the rows. List the claims you
+   can check against the file: the number of columns and rows, each column's type, the meaning of each code,
+   and the universe of each item (the people or units it applies to).
+5. **Profile in four parts,** each a numbered script in `scripts/` that prints summaries only, with lettered
+   versions, or committed in git mode (ask before each commit, as "Script versions" in `CLAUDE.md` says).
+   Follow the `data-scientist` EDA checklist:
+   - **A. Structure:** how the file loads: encoding, delimiter or sheet, value labels in Stata, SAS or SPSS
+     files, and identifiers kept as text so leading zeros survive. Also files and record types, row and
+     column counts, types, missing rates and unique counts.
    - **B. Content:** distributions and ranges of the columns that matter, every category, time coverage and
      gaps, outliers, and coverage: which places, groups and years appear, against the known exclusions.
-   - **C. Relationships and quality:** the keys that identify a record and whether they are unique; how
-     files link and the match rates; duplicates; and coded values that mean "missing", "not asked" or
+   - **C. Relationships and quality:** the keys that identify a record and whether they are unique, how
+     files link and the match rates, duplicates, and coded values that mean "missing", "not asked" or
      "suppressed" (often -1, -2, -9, 99 or 999) rather than real numbers.
    - **D. Interpretation:** what each column means, its unit, its reference period and its universe, taken
      from the documentation and confirmed against the profile. Mark each interpretation **preliminary**
      until the expert confirms it: a column of 0s and 1s may be "yes", "male" or "urban".
 6. **Reconcile the documentation with the data.** Give each claim from step 4 a verdict: matches,
    contradicts, or cannot be checked from the file. Documentation often describes a different release from
-   the file in hand; every contradiction becomes a gotcha in the skill.
+   the file in hand. Every contradiction becomes a gotcha in the skill.
 7. **Checkpoint: interpretations** (below). Then write the project's `data/DATA_DICTIONARY.md` from the
    confirmed results. If the data recurs, draft the skill from it, keeping only what holds across projects
    and years.
@@ -88,8 +100,8 @@ follow `CLAUDE.md`'s rules for such text instead. Do the steps in order; each fe
 
 `SKILL.md` (100 to 250 lines):
 
-1. **What the source is:** who produces it, the population and unit (and who is not covered), the years the team uses, how often
-   it is released, and the version of the documentation the skill was written from.
+1. **What the source is:** who produces it, the population and unit (and who is not covered), the years the
+   team uses, how often it is released, and the version of the documentation the skill was written from.
 2. **Getting the files:** where the team's copy lives, the file names, and the formats.
 3. **Records and keys:** the record types, the identifiers, and how to link them, with a check to print.
 4. **Reference periods and universes:** when each item was measured and who was asked.
@@ -106,7 +118,7 @@ follow `CLAUDE.md`'s rules for such text instead. Do the steps in order; each fe
 change log.
 
 Every fact in the skill names its source document (title, year, page or section). Facts from the expert
-with no document behind them are marked "(team practice)". Facts from general knowledge are verified or left
+with no document behind them are marked "(team practice)". Facts from general knowledge are checked or left
 out.
 
 ## Checkpoints for data-source skills
@@ -118,17 +130,22 @@ out.
 > **Checkpoint — interpretations.** Before writing the dictionary or the skill, show the user the table of
 > key variables with their meanings, special codes and universes, each marked confirmed or preliminary and
 > each with its source, and the list of documentation claims the data contradicted. The expert confirms or
-> corrects each row; only confirmed rows go into the skill.
+> corrects each row. Only confirmed rows go into the skill.
 
-> **Checkpoint — private data.** If the dataset is not public, confirm with the user what the data use
+> **Checkpoint — private data.** If the dataset is not public, confirm with the user what the data
 > agreement allows to be written down, and where the skill will be saved, before drafting anything.
 
 ## Keeping it current
 
-Each new data release: read the release notes and the data dictionary's change list, rerun the profile
-script on the new year (as a new letter), compare with the skill, and update the variable table, the
-comparability section and the footer. A data-source skill without a "last verified" date and the data years
-it covers cannot be trusted on a new year's file.
+With each new data release:
+
+1. Read the release notes and the data dictionary's change list.
+2. Rerun the profile script on the new year (as a new letter).
+3. Compare the results with the skill.
+4. Update the variable table, the comparability section and the footer.
+
+A data-source skill without a "last verified" date and the data years it covers cannot be trusted on a new
+year's file.
 
 ## Worked example (a toy): a CPS ASEC skill for earnings and age
 
@@ -153,7 +170,7 @@ Census Bureau's 2026 documentation on 2026-11-04; recheck them against the relea
      2026 CSV data show two implied decimals: `MARSUPWT` is divided by 100. (Dividing by 10,000 is right
      only for the ASCII replicate weight file.)
   2. Census's replicate weight instructions use old variable names (`fmwgt1-fmwgt160`) in their SAS
-     example; the 2026 file calls them `PWWGT1` to `PWWGT160`.
+     example. The 2026 file calls them `PWWGT1` to `PWWGT160`.
   3. In the 2026 file, the current-job earnings variables (`A_HRSPAY`, `A_GRSWK`, `A_HERNTF`, `A_WERNTF`)
      are all 0 because of a processing error that Census documents.
 - **Proposed rules** went to the expert with their sources (Checkpoint 2), for example:
@@ -180,7 +197,7 @@ description: >-
   Team reference for the public-use CPS ASEC person file (Census Annual Social and Economic Supplement)
   for earnings and age: files and linking keys, the income reference year, age bands, zero versus not in
   universe, top-coded and imputed earnings, MARSUPWT and its implied decimals, replicate-weight standard
-  errors, and which years compare. Use when reading, profiling or analysing CPS
+  errors, and which years compare. Use when reading, profiling or analyzing CPS
   ASEC files in SAS, R or Stata. Not for the basic monthly CPS, or for choosing a method: use data-scientist.
 ---
 
@@ -255,6 +272,8 @@ names change by release: check which release you have before relying on any row 
 - Owner: <team to assign>. Boundaries: method choices in data-scientist; script conventions in coding-standards.
 ````
 
-Two lessons from building it carry over to any data-source skill: the documentation can contradict itself
-(the weight scale, the replicate names), so profile the actual file; and a release can carry a one-off defect
-(the blanked 2026 variables), so read the release's user notes every year.
+Two lessons from building it carry over to any data-source skill:
+
+- The documentation can contradict itself (the weight scale, the replicate names), so profile the actual file.
+- A release can carry a one-off defect (the blanked 2026 variables), so read the release's user notes every
+  year.

@@ -77,16 +77,20 @@ approximate percentage differences only when small (0.5 log points is a 65% diff
 - When groups differ in composition (age, size, case mix), consider direct or indirect
   standardization before comparing rates.
 
-**Trends.** Use consistent definitions across years (check for definition changes, which are common
-in administrative data), report both levels and changes, and ask whether a trend reflects change
-within units or change in which units are present (composition, and survivorship: entities that
-closed or left drop out of later years).
+**Trends.** Use consistent definitions across years. Check for definition changes, which are common in
+administrative data. Report both levels and changes. Ask whether a trend reflects change within units or
+change in which units are present (composition, and survivorship: entities that closed or left drop out
+of later years).
 
-**Weights.** Different weights do different jobs: sampling weights (complex surveys, see below),
-population or frequency weights (each row stands for several units, such as district-level data
-weighted by enrollment), analytic weights (rows are averages with different precision), and inverse
-probability weights (correcting for modeled selection or attrition). Do not apply survey weights to a
-full census or administrative file.
+**Weights.** Different weights do different jobs:
+
+- sampling weights (complex surveys, see below)
+- population or frequency weights (each row stands for several units, such as district-level data
+  weighted by enrollment)
+- analytic weights (rows are averages with different precision)
+- inverse probability weights (correcting for modeled selection or attrition)
+
+Do not apply survey weights to a full census or administrative file.
 
 **Describe the sample.** State the target population, the sampling frame, the sample, and the
 analytic sample after exclusions. Report the sample flow (N after each exclusion step), and compare the
@@ -132,9 +136,9 @@ that "works" invalidates inference. Other traditions start from a model matched 
 **Fixed versus random effects.** Fixed effects use only within-unit variation and remove all
 time-invariant differences between units; they are the safer default when unobserved unit
 characteristics could be related to the variable of interest. Random effects are more efficient but
-biased if that relationship exists; use them when there is a strong reason to believe it does not, or
-when effects of time-invariant characteristics are central (the correlated random effects approach of
-Mundlak, 1978, offers a middle path).
+biased if that relationship exists. Use them when there is a strong reason to believe it does not, or
+when effects of time-invariant characteristics are central. The correlated random effects approach of
+Mundlak (1978) offers a middle path.
 
 **What "controlling for" means.** Adding a control compares units that look alike on that control,
 using only the variation in the variable of interest that the control does not explain. Many controls
@@ -159,9 +163,9 @@ Heteroskedasticity is nearly universal and is handled by robust standard errors;
 rarely matter in large samples; multicollinearity matters only if you need the separate effects of the
 correlated variables.
 
-**Sample size heuristics (rules of thumb).** About 10 to 20 observations per regressor for OLS; about
-10 outcome events per predictor for logistic regression (use Firth's penalized logit when events are
-few or there is separation); interactions multiply the required N.
+**Sample size heuristics (rules of thumb).** About 10 to 20 observations per regressor for OLS. About
+10 outcome events per predictor for logistic regression; use Firth's penalized logit when events are
+few or there is separation. Interactions multiply the required N.
 
 ## Standard errors
 
@@ -248,13 +252,16 @@ Most large surveys are not simple random samples. Ignoring the design gives **wr
    | SPSS | a plan file from `CSPLAN` (Complex Samples module) | `CSDESCRIPTIVES`, `CSTABULATE`, `CSGLM`, `CSLOGISTIC`, each with `/PLAN FILE=` |
    | Python | limited support | prefer R, Stata, SAS or SPSS |
 
-2. **Never subset the rows before estimating for a subgroup.** Use domain estimation: `subset()` on the
-   design object or `svyby()` in R; the `subpop()` option of Stata's `svy` prefix
-   (`svy, subpop(if region==4): regress ...`); the DOMAIN statement in SAS PROC SURVEYMEANS, SURVEYREG
-   and SURVEYLOGISTIC, and in PROC SURVEYFREQ, which has no DOMAIN statement, the domain variable in the
-   TABLES request (`tables region*enrolled;`); in SPSS, the `/SUBPOP` subcommand of `CSDESCRIPTIVES`
-   and `CSTABULATE`, and `/DOMAIN` in `CSGLM` and `CSLOGISTIC`. Subsetting rows, or a BY statement,
-   drops strata and PSUs that the variance calculation needs.
+2. **Never subset the rows before estimating for a subgroup.** Use domain estimation:
+   - in R, `subset()` on the design object or `svyby()`
+   - in Stata, the `subpop()` option of the `svy` prefix (`svy, subpop(if region==4): regress ...`)
+   - in SAS, the DOMAIN statement in PROC SURVEYMEANS, SURVEYREG and SURVEYLOGISTIC, and in PROC
+     SURVEYFREQ (which has no DOMAIN statement) the domain variable in the TABLES request
+     (`tables region*enrolled;`)
+   - in SPSS, the `/SUBPOP` subcommand of `CSDESCRIPTIVES` and `CSTABULATE`, and `/DOMAIN` in `CSGLM`
+     and `CSLOGISTIC`
+
+   Subsetting rows, or a BY statement, drops strata and PSUs that the variance calculation needs.
 3. Do not use the ordinary bootstrap on survey data; use replicate weights or a survey bootstrap.
 4. Report effective sample sizes or design effects alongside the nominal N.
 5. When pooling survey years, follow the survey's guidance on adjusting the weights.
@@ -262,9 +269,9 @@ Most large surveys are not simple random samples. Ignoring the design gives **wr
    (Rubin's rules); never average them into one score first.
 
 **Weighting a regression.** Weights are needed for population descriptive statistics. For regression
-the answer depends on the goal (Solon, Haider and Wooldridge, 2015): weights recover the population
-regression, and are needed when sampling depends on the outcome, but they do not in general recover a
-population average effect when effects vary. Report weighted and unweighted results; a large difference
+the answer depends on the goal (Solon, Haider and Wooldridge, 2015). Weights recover the population
+regression, and are needed when sampling depends on the outcome. But they do not in general recover a
+population average effect when effects vary. Report weighted and unweighted results. A large difference
 is a sign of misspecification or heterogeneous effects worth investigating.
 
 ## Prediction
@@ -279,12 +286,18 @@ decisions. For R syntax, use the `tidymodels` skill (if installed).
 ## Causal questions
 
 Deciding whether a causal claim is possible is in scope; implementing advanced causal designs is
-**not**. If the user needs regression discontinuity, synthetic control, matching or weighting
-estimators, modern difference-in-differences estimators, instrumental variables beyond a standard
-two-stage least squares, causal machine learning or mediation analysis in depth, say that the guidance
-would come from general model knowledge rather than this kit, name the key sources below, and suggest a
-specialist review the design. If the team will use the design again, offer to build a method skill for it,
-as `research-orchestrator` (if installed) describes in "Building the team's knowledge".
+**not**. When the user needs one of these:
+
+- regression discontinuity or synthetic control
+- matching or weighting estimators
+- modern difference-in-differences estimators
+- instrumental variables beyond a standard two-stage least squares
+- causal machine learning, or mediation analysis in depth
+
+say that the guidance would come from general model knowledge rather than this kit, name the key
+sources below, and suggest a specialist review the design. If the team will use the design again, offer
+to build a method skill for it, as `research-orchestrator` (if installed) describes in "Building the
+team's knowledge".
 
 **Four framing questions** (after Angrist and Pischke): What is the causal relationship of interest?
 What experiment would ideally answer it? How does the available data approximate that experiment
@@ -305,16 +318,19 @@ What experiment would ideally answer it? How does the available data approximate
 **Two warnings worth knowing.** Two-way fixed effects difference-in-differences with treatment
 starting at different times can give badly biased answers when effects change over time; modern
 estimators exist for this (see Roth et al., 2023). An instrument with a weak first stage gives
-unreliable estimates: a first-stage F-statistic around 10 or below is the well-known warning sign, but
-current guidance asks for more (Lee, McCrary, Moreira and Porter, 2022, show that with one instrument an
-F of about 105 (104.7) is needed for the usual 5% t-test with ±1.96; below that, their tF adjustment
-widens the confidence interval) or recommends weak-instrument-robust (Anderson-Rubin) confidence
-intervals.
+unreliable estimates. A first-stage F-statistic around 10 or below is the well-known warning sign, but
+current guidance asks for more, or recommends weak-instrument-robust (Anderson-Rubin) confidence
+intervals. Lee, McCrary, Moreira and Porter (2022) show that with one instrument an F of about 105
+(104.7) is needed for the usual 5% t-test with ±1.96. Below that, their tF adjustment widens the
+confidence interval.
 
-**Minimum checks for any causal claim:** state the estimand and the population it describes; show the
-evidence for the key assumption (pre-trends plot, first stage, density at the cutoff, balance table);
-run a sensitivity analysis (how large a violation would overturn the result?); and keep the language
-within what the design supports (see `research-questions.md` § Causal language).
+**Minimum checks for any causal claim:**
+
+- state the estimand and the population it describes
+- show the evidence for the key assumption (pre-trends plot, first stage, density at the cutoff,
+  balance table)
+- run a sensitivity analysis (how large a violation would overturn the result?)
+- keep the language within what the design supports (see `research-questions.md` § Causal language)
 
 ## What to report
 

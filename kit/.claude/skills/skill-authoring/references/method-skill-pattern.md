@@ -8,15 +8,15 @@ graduation rate is defined and why the definition changed, or how a policy's eli
 measure.
 
 Without one, Claude advises from general knowledge, which is usually plausible and sometimes out of date in
-exactly the way that matters: the literature on a method moves (two-way fixed effects with staggered
-treatment was standard practice until a run of papers from 2018 to 2021 showed how it can mislead), and
-general knowledge rarely says which assumptions the team's data can and cannot support. A method skill
+exactly the way that matters. The literature on a method moves. For example, two-way fixed effects with
+staggered treatment was standard practice until a run of papers from 2018 to 2021 showed how it can mislead.
+And general knowledge rarely says which assumptions the team's data can and cannot support. A method skill
 records the team's chosen approach, the assumptions it rests on, how to check them, and what must be
 reported, with a source for each.
 
 Read this before Step 2 of `SKILL.md`. The general method (decide, collect, propose rules, draft, test)
-still applies; this file adds what is specific to method skills. The `data-scientist` skill (if installed)
-decides which method fits a question and names the methods it does not cover; a method skill picks up where
+still applies. This file adds what is specific to method skills. The `data-scientist` skill (if installed)
+decides which method fits a question and names the methods it does not cover. A method skill picks up where
 it stops.
 
 ## When a method skill earns its place
@@ -29,7 +29,7 @@ Write one when **most** of these are true:
   number of imputations) that change the answer.
 - Reviewers, funders or journals in the team's field expect particular checks or reporting.
 
-For a one-off use, general knowledge plus a specialist's review of the design is enough; say so instead.
+For a one-off use, general knowledge plus a specialist's review of the design is enough. Say so instead.
 
 ## Method skill, library skill, or both
 
@@ -58,17 +58,17 @@ a library skill for each tool.
 4. **The gotchas:** "What do people get wrong with this method? Which result made you suspicious, and what
    was the cause?"
 
-**Every source the skill cites must be one that was opened.** Integrity rule 7 in `CLAUDE.md` applies with
-extra force here, because a skill is reused for years: open each paper or page, check that it says what the
-skill claims, and record the date you checked. A reference you could not open is marked "unverified: check
-before citing", or left out. Never add a citation from memory.
+**Every source the skill cites must be one that was opened.** Integrity rule 7 in `CLAUDE.md` ("Say what you
+actually checked") applies with extra force here, because a skill is reused for years. Open each paper or
+page, check that it says what the skill claims, and record the date you checked. A reference you could not
+open is marked "unverified: check before citing", or left out. Never add a citation from memory.
 
 ## The shape that works
 
 `SKILL.md` (100 to 250 lines):
 
 1. **What the method answers,** in one paragraph: the question it addresses, the quantity it estimates (for
-   example the average effect on the treated), and when to use a neighbouring method instead.
+   example the average effect on the treated), and when to use a neighboring method instead.
 2. **A design summary table,** the most useful single block:
 
    | Element | Content |
@@ -90,7 +90,7 @@ before citing", or left out. Never add a citation from memory.
    sensitivity checks), and plain wording for the result and its limits (`science-communication`, if
    installed, for causal language).
 7. **Gotchas,** each next to the step where it bites.
-8. **Sources:** each with what it is used for and the date it was checked; then a table of reference files
+8. **Sources:** each with what it is used for and the date it was checked. Then a table of reference files
    and the "About this skill" footer, with a line saying how far the literature was checked ("literature
    checked through 2026-11").
 
@@ -100,23 +100,28 @@ before citing", or left out. Never add a citation from memory.
 
 The best test of a method skill is a run on data where the right answer is known: a simulated dataset with
 a built-in effect, or a published replication dataset whose results the paper reports. Ask Claude to write
-the simulation or the replication as a script in a project folder (lettered, or committed in git mode), following the skill, and check
-that it recovers the known answer and that the diagnostics behave as the skill says. Keep the script; cite it
-in the skill as the example. Never show printed output in the skill that did not come from a real run.
+the simulation or the replication as a script in a project folder, following the skill, with lettered
+versions, or committed in git mode (ask before each commit, as "Script versions" in `CLAUDE.md` says). Check
+that it recovers the known answer and that the diagnostics behave as the skill says. Keep the script, and cite
+it in the skill as the example. Never show printed output in the skill that did not come from a real run.
 
 ## Domain-context skills
 
-The same shape, with the design table replaced by the definitions that matter: what the measure counts and
-excludes, how its definition changed and when, which policies or practices shape it, and the misreadings
-that recur ("a rise after 2014 may reflect the new eligibility rule, not more poverty"). Sources are the
-agency's own definitions and technical notes, dated. When the context belongs to one dataset, put it in that
-dataset's skill instead (`references/data-source-skill-pattern.md`).
+The same shape, with the design table replaced by the definitions that matter:
+
+- what the measure counts and excludes
+- how its definition changed and when
+- which policies or practices shape it
+- the misreadings that recur ("a rise after 2014 may reflect the new eligibility rule, not more poverty")
+
+Sources are the agency's own definitions and technical notes, dated. When the context belongs to one dataset,
+put it in that dataset's skill instead (`references/data-source-skill-pattern.md`).
 
 ## Checkpoints
 
 > **Checkpoint — the design table and the default.** Before drafting the rest, show the user the design
 > summary table and the variant the team will use by default, each row with its source. The expert confirms
-> or corrects each row; rows from general knowledge are verified, changed or dropped.
+> or corrects each row. Rows from general knowledge are checked, changed or dropped.
 
 > **Checkpoint — the worked example.** Before saving, show the result of the run on known data next to the
 > known answer. A skill whose example does not recover the answer is not ready.
@@ -132,19 +137,22 @@ dataset's skill instead (`references/data-source-skill-pattern.md`).
   pinned.
 - **Overclaiming.** A method skill that says "this identifies the causal effect" without its assumptions
   teaches overclaiming. Write each claim with its condition.
-- **Packages that are not installed.** The skill says to check that a package exists and to stop if not; it
+- **Packages that are not installed.** The skill says to check that a package exists and to stop if not. It
   never installs (`CLAUDE.md`).
 
 ## Keeping it current
 
-Once a year, or when a new practitioner guide or review appears: reread the sources list, look for newer
-work that changes the default or adds a diagnostic, rerun the worked example, and update the footer's date and
-"literature checked through" line.
+Once a year, or when a new practitioner guide or review appears:
+
+1. Reread the sources list.
+2. Look for newer work that changes the default or adds a diagnostic.
+3. Rerun the worked example.
+4. Update the footer's date and "literature checked through" line.
 
 ## A short example: the opening of a `staggered-did` skill
 
 This example is illustrative. The sources named are those a methods reference in DAAF (the framework this kit
-is adapted from) cites for modern difference-in-differences; open each one before relying on it, as above.
+is adapted from) cites for modern difference-in-differences. Open each one before relying on it, as above.
 
 ````markdown
 ---

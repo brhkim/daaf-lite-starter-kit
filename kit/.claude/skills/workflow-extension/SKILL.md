@@ -14,10 +14,15 @@ license: MIT
 # Workflow extension
 
 This skill is the front door for changing how Claude works for the team. A user says "I want help doing X",
-and this skill makes sure the team builds the right thing, once: it understands the need before choosing a
-mechanism, checks what already exists, picks the lightest mechanism that will work, writes a short proposal
-the user approves, routes the build to the skill that knows how, tests it on real work, and records the
-decision so the next person knows why it is there.
+and this skill makes sure the team builds the right thing, once. It:
+
+- understands the need before choosing a mechanism
+- checks what already exists
+- picks the lightest mechanism that will work
+- writes a short proposal the user approves
+- routes the build to the skill that knows how
+- tests it on real work
+- records the decision, so the next person knows why it is there
 
 The people asking are analysts, not framework engineers. Explain each choice in plain words, keep the process
 proportionate to the request, and stop at the checkpoints below so the user decides what changes.
@@ -29,7 +34,7 @@ proportionate to the request, and stop at the checkpoints below so the user deci
 | "I want Claude to always / never / help me do X" | Yes |
 | "Can we automate X?" or "every time I do X, I also have to do Y" | Yes |
 | "Make a skill / an agent / a hook / a rule for X" | Yes: the user may have named the right mechanism, or not; check first |
-| The same friction keeps coming up across conversations | Yes: offer it, do not impose it |
+| The same friction keeps coming up across sessions | Yes: offer it, do not impose it |
 | A one-off task ("rename these columns today") | No: just do it |
 | A skill is already agreed and needs writing | No: load `skill-authoring` |
 | An agent is already agreed and needs writing | No: load `agent-authoring` |
@@ -46,7 +51,7 @@ These come from DAAF's framework-development practice, cut down for a small team
   skill that overlaps the first makes Claude pick between them unpredictably.
 - **Least powerful mechanism that works.** Each step up the table in section 5 costs more context, plan
   usage, testing or maintenance. Why: a lighter change is cheaper to run, easier to review and easier to undo.
-- **Every change has a ripple.** A new skill or agent appears in tables, counts and neighbours' boundaries
+- **Every change has a ripple.** A new skill or agent appears in tables, counts and neighbors' boundaries
   elsewhere in the kit. Why: a kit that contradicts itself confuses Claude and users alike.
 - **Draft, review, approve, then install.** Shared files change only after the user has seen the exact
   change. Why: without git (the kit's default), a bad edit to a shared file may have no automatic undo.
@@ -69,36 +74,44 @@ research/YYYY-MM-DD_Extension_<Name>/
 
 Create it only when the first file is written (usually the proposal). Create the project folder with its
 whole skeleton (`research-orchestrator`, if installed). A skill or agent is still written to its real home under
-`.claude/`, and a reusable script to `tools/` (see `tools/README.md`); the project folder holds the proposal,
+`.claude/`, and a reusable script to `tools/` (see `tools/README.md`). The project folder holds the proposal,
 the notes, the before-copies and the test evidence.
 
-**Shared files are proposed, never edited directly.** Any change to `CLAUDE.md`, `.claude/rules/`,
-`.claude/skills/` (existing skills), `.claude/agents/`, `.claude/settings.json`, `.claude/hooks/` (including
-`protected-paths.txt`) or `tools/` is first shown to the user as a proposed change: the exact lines removed and added, with a sentence on why. Apply it only after the user
-explicitly approves that change. Changes to the kit's rules, skills and `tools/` are also for the kit
-maintainer (named in Team settings in `CLAUDE.md`) to approve: when that is someone other than the user, the
-user checks with them first. Before applying a change, save a copy of the current file in the project's
-`inputs/` folder with a shell copy (`Copy-Item`, or `cp` on a Mac; for example
-`inputs/CLAUDE_before_2026-11-05.md`), so the change can be undone without git. A shell copy of a new file
-there raises no kit prompt; writing it with Claude's file tools would ask, because `inputs/` is protected.
-If Team settings say git and the file is committed, the commit already keeps the old version and a
-before-copy is unnecessary; ask the user before committing, and never push unless asked.
+**Shared files are proposed, never edited directly.** The shared files are:
+
+- `CLAUDE.md`
+- `.claude/rules/`, `.claude/skills/` (existing skills) and `.claude/agents/`
+- `.claude/settings.json` and `.claude/hooks/` (including `protected-paths.txt`)
+- `tools/`
+
+Show the user any change to them first, as a proposed change: the exact lines removed and added, with a
+sentence on why. Apply it only after the user explicitly approves that change. Changes to the kit's rules,
+skills and `tools/` are also for the kit maintainer (named in Team settings in `CLAUDE.md`) to approve. When
+that is someone other than the user, the user checks with them first.
+
+Before applying a change, save a copy of the current file in the project's `inputs/` folder with a shell copy
+(`Copy-Item`, or `cp` on a Mac), so the change can be undone without git. For example:
+`inputs/CLAUDE_before_2026-11-05.md`. A shell copy of a new file there raises no kit prompt. Writing it with
+Claude's file tools would ask, because `inputs/` is protected. If Team settings say git and the file is
+committed, the commit already keeps the old version, and a before-copy is unnecessary. Ask the user before
+committing, and never push unless asked.
 
 ## 4. The flow
 
 Eight steps. Small requests move through them in a few messages; the checkpoints are what matter.
 
-**Fast path.** If the change is one line in `CLAUDE.md`, one Team settings line, or one filled-in team blank
-in a skill (`/kit-setup` handles Team settings, optional packs and extra protected folders in one go): restate the need and show the exact edit in one message. On approval, save the before-copy and
-apply it, and note the change. Small changes share one standing folder instead of a new project each:
-`research/_kit_changes/`, holding only `inputs/` (the before-copies) and `SESSION_NOTES.md` (one dated line
-per change). Create it the first time it is needed. No interview and no proposal file. Use the full flow for
-anything larger.
+**Fast path.** Use it if the change is one line in `CLAUDE.md`, one Team settings line, or one filled-in team
+blank in a skill. (`/kit-setup` handles Team settings, optional packs and extra protected folders in one go.)
+Restate the need and show the exact edit in one message. On approval, save the before-copy, apply the edit,
+and note the change. Small changes share one standing folder, `research/_kit_changes/`, instead of a new
+project each. It holds only `inputs/`, for the before-copies, and `SESSION_NOTES.md`, with one dated line per
+change. Create it the first time it is needed. The fast path needs no interview and no proposal file. Use the
+full flow for anything larger.
 
 ### Step 1: Restate the need
 
 Read anything the user pointed to first. Then restate the need in one sentence that names the trigger and
-the outcome, not a mechanism: "Whenever a script writes an Excel table, you want the table checked
+the outcome, not a mechanism: "Whenever a script writes an Excel table, you want it checked
 against the script's own output before you use it. Is that right?"
 
 > **Checkpoint 1 — the need is right.** Wait for the user to confirm or correct the sentence before asking
@@ -118,14 +131,16 @@ questions:
    situation?
 6. **What good looks like.** How would you check the result? What would make you send it back?
 7. **Gotchas.** What goes wrong, what does a new person get wrong, which failure cases have you seen?
-8. **Constraints.** Sensitive data, the languages involved (the team's languages in Team settings
-   (`CLAUDE.md`)), Windows and Mac, cost (plan usage), who must approve.
+8. **Constraints.** Sensitive data, the languages involved, Windows and Mac, cost in plan usage, who must
+   approve. Team settings in `CLAUDE.md` list the team's languages.
 9. **Out of scope.** When should this *not* apply?
 
-The full question bank, organised the way the Skills Brainstorming Worksheet organises it, is in
-`references/interview-and-proposal.md`. Never ask the user to paste person-level records or text about
-identifiable people: ask for the structure (column names, codes, counts) instead, and use only files the
-user is authorised to share, with restricted data only if Team settings allow it (`CLAUDE.md`).
+The full question bank, organized the way the Skills Brainstorming Worksheet organizes it, is in
+`references/interview-and-proposal.md`. Never ask the user to paste person-level records, text about
+identifiable people, or any other non-public text about people, even de-identified. Ask for the structure
+(column names, codes, counts) instead. Use only files the user is authorized to share. Use restricted or
+confidential data, or any data about people that is not public (numbers or text, even de-identified), only if
+Team settings in `CLAUDE.md` allow it.
 
 If the answers point to a skill, they become `skill-authoring`'s inputs later. Write them down in the notes so
 the user is never asked the same question twice.
@@ -136,17 +151,18 @@ Before choosing, look at what the kit already has, and tell the user what you re
 
 - `CLAUDE.md`: is there already a rule on this, or one it would contradict? Does a Team settings line
   already cover it, so the change is only a different setting?
-- `.claude/skills/`: list the folders (`/skills`, or asking what skills are available, shows what Claude Code
-  found) and read the descriptions of
-  any that sound close. Read the full `SKILL.md` of the closest one.
+- `.claude/skills/`: list the folders and read the descriptions of any that sound close (`/skills`, or asking
+  what skills are available, shows what Claude Code found). Read the full `SKILL.md` of the closest one.
 - `.claude/agents/`: the kit's helper agents and any the team added.
 - `.claude/settings.json` (its permission rules and hook entries), `.claude/hooks/protected-paths.txt` and
-  `.claude/hooks/README.md`; `.claude/rules/`, if present (the kit ships none; a team may have added some).
+  `.claude/hooks/README.md`.
+- `.claude/rules/`, if present. The kit ships none, but a team may have added some.
 - Earlier `research/*_Extension_*` folders: was this tried or decided before?
 - Personal files (`CLAUDE.local.md`, `.claude/settings.local.json`, and anything in the user's home folder
   `~/.claude/`) belong to one person: `~/.claude/` is outside the kit folder, so ask before reading it.
 
-Search the kit for the key words of the need (Claude's search tools) rather than relying on file names. End with one of four findings, stated plainly:
+Search the kit for the key words of the need (Claude's search tools) rather than relying on file names. End
+with one of four findings, stated plainly:
 
 | Finding | What it means |
 |---------|---------------|
@@ -168,11 +184,11 @@ one-line pointer; a skill that runs a script; an agent that follows a skill).
 4. Does it need judgment, a procedure, or reference knowledge used only sometimes? **A skill**, or an edit to
    an existing one.
 5. Does it need its own context window: reading many files, independence from the author, or long multi-file
-   work briefed up front? **A custom agent.**
+   work briefed up front? **A custom agent** (a helper agent your team writes).
 6. Must a human always be asked first, or must Claude never do it (a website, a command, a file, another
    folder of originals)? **A permission rule** (`ask` or `deny`) in `.claude/settings.json`, or a line in
-   `.claude/hooks/protected-paths.txt` plus its matching `Edit` ask rule (`/kit-setup` makes both edits).
-   Only for one person? **Their own** `.claude/settings.local.json` or `CLAUDE.local.md`.
+   `.claude/hooks/protected-paths.txt` plus its matching `Edit` ask rule. `/kit-setup` makes both of those
+   edits. Only for one person? **Their own** `.claude/settings.local.json` or `CLAUDE.local.md`.
 7. Has an instruction demonstrably failed, a rule cannot express the check, and does it matter enough to
    enforce on every command? **A change to the kit's guard scripts (hooks)**, built with the kit maintainer.
 
@@ -181,10 +197,16 @@ lighter option you ruled out and why.
 
 ### Step 5: Write the proposal
 
-Write `PROPOSAL_a.md` in the project folder: the need in one sentence, what the inventory found, the
-mechanism and why, the lighter alternatives and why not, the exact files to create or change (with the
-proposed change for any shared file), the cost, the test plan, the owner, and how to undo it. The template is
-in `references/interview-and-proposal.md`. Keep it to a page; a one-line `CLAUDE.md` change gets a few lines.
+Write `PROPOSAL_a.md` in the project folder, with:
+
+- the need, in one sentence, and what the inventory found
+- the mechanism and why, and the lighter alternatives and why not
+- the exact files to create or change, with the proposed change for any shared file
+- the cost and the test plan
+- the owner, and how to undo it
+
+The template is in `references/interview-and-proposal.md`. Keep it to a page. A one-line `CLAUDE.md` change
+gets a few lines.
 
 > **Checkpoint 2 — the proposal is approved.** Show the user the proposal and wait for approval or changes.
 > A revision is saved as `PROPOSAL_b.md`. Nothing is built before this point.
@@ -205,31 +227,39 @@ Route the build to the place that knows how; do not re-create that guidance here
 Then run the **ripple check**, which DAAF calls the impact and consistency check. Search the kit for every
 place the new piece should appear or that it changes:
 
-- tables and lists that name skills or agents (`research-orchestrator`'s routing tables, the README's tour
-  and its table of what can be removed, the "Related skills" table in `data-scientist`, the tables in
-  `NOTICE.md`; `CLAUDE.md` "Helper agents" names no agents, so keep it that way);
+- tables and lists that name skills or agents: `research-orchestrator`'s routing tables, the README's tour
+  and its table of what can be removed, the "Related skills" table in `data-scientist`, and the tables in
+  `NOTICE.md`. The "Helper agents" section of `CLAUDE.md` names none of the kit's own agents, so keep it
+  that way
 - the Team settings block in `CLAUDE.md`, and the README's "Everyday habits", which restate some
-  conventions (project folder names, script letters): a change to a convention must reach both, and
-  `kit-setup`'s glossary (`references/glossary.md`), which defines the kit's own words; a new or changed
+  conventions (project folder names, script letters). A change to a convention must reach both, and also
+  `kit-setup`'s glossary (`references/glossary.md`), which defines the kit's own words. A new or changed
   integrity rule must also reach the README's summary of the rules (its tour, section 3.1) and both
-  "Instructions only" columns (the README's table and `kit-setup`'s closing summary);
+  "Instructions only" lists (in the README's "What is enforced, and what is not" and in `kit-setup`'s
+  closing summary)
 - `.claude/settings.json` and `.claude/hooks/protected-paths.txt`, which must agree: every folder in the
-  file has a matching `Edit` ask rule;
-- every statement of what is enforced, when a protection is added, changed or removed: the full list in
-  `.claude/hooks/README.md` (the one home for it), the summary sentence after the integrity rules in
-  `CLAUDE.md`, the short table in `DAAF_LITE_README.md` ("What is enforced, and what is not") and in the
-  repository's `README.md` if the team keeps one, `kit-setup`'s round 10 and closing summary
-  (`references/interview.md` and `references/self-test.md`) and its glossary (`references/glossary.md`),
-  and each helper agent's "An honest limit"
-  paragraph (which only points to the full list, so it changes only if the pointer would mislead);
+  file has a matching `Edit` ask rule
+- every statement of what is enforced, when a protection is added, changed or removed:
+  - the full list in `.claude/hooks/README.md` (the one home for it)
+  - the enforcement note after the integrity rules in `CLAUDE.md`
+  - the enforced and instructions-only lists under "What is enforced, and what is not" in
+    `DAAF_LITE_README.md`, and the same section of the repository's `README.md` if the team keeps one
+  - `kit-setup`'s closing summary (`references/self-test.md`)
+  - `kit-setup`'s glossary (`references/glossary.md`)
+  - each helper agent's "An honest limit" paragraph, which only points to the full list, so it changes only
+    if the pointer would mislead
+  - `agent-authoring`'s "The honest limit" and the honest-limit lines in its two agent templates
+    (`SKILL.md` and `references/agent-template.md`), and the refused items under "Ask by default" in
+    `references/mechanisms.md`
 - counts in words or digits ("thirteen skills", "three helper agents"): the kit avoids them, but a team's
-  own text may have added some;
-- the boundaries in the neighbouring skills' descriptions and "About this skill" footers, in matching words
-  on both sides;
-- `CLAUDE.md` rules the new piece relies on or contradicts.
+  own text may have added some
+- the boundaries in the neighboring skills' descriptions and "About this skill" footers, in matching words
+  on both sides
+- `CLAUDE.md` rules the new piece relies on or contradicts
 
-Make only the edits the ripple check found, each as a targeted change (no reformatting of untouched text),
-and list any you think are needed but were outside the approved scope instead of making them.
+Make only the edits the ripple check found, each as a targeted change, with no reformatting of untouched
+text. If you think other edits are needed but they were outside the approved scope, list them instead of
+making them.
 
 ### Step 7: Test it on a real example
 
@@ -245,22 +275,28 @@ and this session's context ends when they do, so hand off first:
 
 In the test session:
 
-- check the new piece was used (or the rule followed) and the output is what "good" meant in Step 2;
-- try one near-miss request that should *not* trigger it;
-- for a script, run it on one case known to pass and one known to fail;
-- for a permission rule, try the action it covers and see the prompt or refusal;
+- check that the new piece was used (or the rule followed) and that the output is what "good" meant in Step 2
+- try one near-miss request that should *not* trigger it
+- for a script, run it on one case known to pass and one known to fail
+- for a permission rule, try the action it covers and see the prompt or refusal
 - for a hook change, run the guard test battery (`.claude/hooks/README.md`) on Windows PowerShell 5.1 and on
-  macOS before anyone relies on it.
+  macOS before anyone relies on it
 
 How to test each mechanism is in section 5. Fix the smallest thing that explains a failure and test again.
 After two failed rounds on the same problem, stop and revisit the mechanism choice with the user.
 
 ### Step 8: Record the decision
 
-Add an entry to the project's `SESSION_NOTES.md`: the date, the need, the mechanism chosen and the
-alternatives ruled out, the files created or changed (with the before-copies' paths), how it was tested and
-what happened, and the owner. Update the "About this skill" footer date of any skill that changed. A later
-reader should be able to tell from the notes alone why the change exists and how to undo it.
+Add an entry to the project's `SESSION_NOTES.md`, with:
+
+- the date and the need
+- the mechanism chosen, and the alternatives ruled out
+- the files created or changed, with the before-copies' paths
+- how it was tested, and what happened
+- the owner
+
+Update the "About this skill" footer date of any skill that changed. A later reader should be able to tell
+from the notes alone why the change exists and how to undo it.
 
 ## 5. Mechanisms, least powerful first
 
@@ -271,26 +307,26 @@ reader should be able to tell from the notes alone why the change exists and how
 | A script | Work that is the same every time: deterministic checks, reformatting, a standard table | No context cost; must be written, tested and kept | A project's `scripts/`; one that several projects reuse in `tools/` (see `tools/README.md`) | Run on a known-good and a known-bad case; read the printed checks |
 | A skill | Judgment, procedure, reference knowledge used only sometimes | Its description is always visible (small); the body loads only when used | `.claude/skills/<name>/SKILL.md`, with optional `references/` | Per `skill-authoring`: `/skills` (or ask what skills are available), a new session, a real task, a near miss |
 | A custom agent | Work needing its own context window: broad search, independent review, long multi-file work | More plan usage on every run; works out of the user's direct view | `.claude/agents/<name>.md` | Per `agent-authoring`: `@` lists it; a small real task; read the report |
-| A permission rule, or a protected folder | "Always ask me before X" or "never X": a command, a website, a file, a folder of originals | Little: Claude Code checks rules itself, in every permission mode (a deny holds even in auto mode) | `.claude/settings.json` (`permissions.ask` or `permissions.deny`); for originals, a line in `.claude/hooks/protected-paths.txt` plus a matching `Edit(**/<folder>/**)` ask rule | Try the action and see the prompt or refusal; check the JSON still parses |
+| A permission rule, or a protected folder | "Always ask me before X" or "never X": a command, a website, a file, a folder of originals | Little: Claude Code checks rules itself, in every permission mode (a deny holds even in Auto mode) | `.claude/settings.json` (`permissions.ask` or `permissions.deny`); for originals, a line in `.claude/hooks/protected-paths.txt` plus a matching `Edit(**/<folder>/**)` ask rule | Try the action and see the prompt or refusal; check the JSON still parses |
 | Personal preferences | One person's habits or extra permissions | None for the team | `CLAUDE.local.md` or `.claude/settings.local.json` in the kit folder (each person's own; keep them out of git) | That person's new session |
 | A change to the kit's hooks (guard scripts) | Checks a rule cannot express (whether a file exists, what a `cmd /c` body does), when an instruction has demonstrably failed and the rule matters | Code that runs on every shell command, on every laptop; written twice (PowerShell and Bash); must fail open | `.claude/hooks/guard.ps1` and `guard.sh`, registered in `.claude/settings.json`; see `.claude/hooks/README.md` | The guard test battery, on Windows PowerShell 5.1 and on macOS: a call it must stop, a call it must allow |
 
 Hooks deserve extra caution. Every guard change must be made twice, once in `guard.ps1` and once in
 `guard.sh`, so that Windows and Mac stay protected alike. The kit's guards **fail open**: if one crashes or
-times out, the command goes on to the permission mode instead of blocking all work on a laptop, so a guard
-can never be the only line of defence. A mistake can fail silently: a hook entry with a typo is dropped, and
-a matcher that names no real tool never fires, so the rule looks installed but does nothing. Recommend a
-hook change only when an instruction has demonstrably failed on real work and a permission rule cannot do
-the job, and involve the kit maintainer before drafting it.
+times out, it lets the command through to the permission mode instead of blocking all work on a laptop. So a
+guard can never be the only line of defense. A mistake can fail silently: a hook entry with a typo is
+dropped, and a matcher that names no real tool never fires, so the rule looks installed but does nothing.
+Recommend a hook change only when an instruction has demonstrably failed on real work and a permission rule
+cannot do the job. Involve the kit maintainer before drafting it.
 
-**Not available to the kit:** rules for auto mode's classifier (the `autoMode` setting) are ignored in a
+**Not available to the kit:** rules for Auto mode's classifier (the `autoMode` setting) are ignored in a
 project's `.claude/settings.json`. A person can add them in their own `~/.claude/settings.json`, and an
 organization in its managed settings, but they cannot ship with the kit.
 
-Connecting an outside tool or data source through a connector or MCP server (a plug-in protocol for
-external tools; the Desktop app lists connectors in its settings) is also possible, but it adds a dependency
-and may send data off the laptop. It is rarely the right answer for most research teams; if it comes up,
-involve the kit maintainer and IT.
+A team can also connect Claude to an outside tool or data source through a connector or an MCP server (a
+plug-in protocol for external tools). The Desktop app lists connectors in its settings. A connector adds a
+dependency and may send data off the laptop. It is rarely the right answer for most research teams. If it
+comes up, involve the kit maintainer and IT.
 
 Formats, examples, and the details to "check in your version" for each mechanism are in
 `references/mechanisms.md`.
@@ -299,22 +335,28 @@ Formats, examples, and the details to "check in your version" for each mechanism
 
 From the Skills Brainstorming Worksheet and its companion cheat-sheet:
 
-- **Spot the right work.** Good candidates come up several times a month, have a "right way" someone could
-  explain to a new teammate (with the why), could be written as a checklist, and are worth automating even
-  if the result is an 80–90% draft a person finishes. A task does not need every box ticked, and a piece can
-  support just one part of a larger task.
-- **The Smart Intern Test.** Three questions surface most of what is needed: *Walkthrough* (what would I do,
-  step by step, and why), *Gather* (what files, examples and sites would I open), and *Coach* (what would I
-  tell a new hire: gotchas, edge cases, what success looks like).
-- **Know the shape.** Most skills are one of four shapes, or a blend: a knowledge library (reference
-  material consulted on demand), a voice and style guide, a review rubric (a checklist run against a piece of
-  work), or a process playbook (steps with checkpoints).
+- **Spot the right work.** Good candidates:
+  - come up several times a month
+  - have a "right way" someone could explain to a new teammate (with the why)
+  - could be written as a checklist
+  - are worth automating even if the result is an 80–90% draft a person finishes
+
+  A task does not need every box ticked, and a piece can support just one part of a larger task.
+- **The Smart Intern Test.** Three questions surface most of what is needed:
+  - *Walkthrough:* what would I do, step by step, and why?
+  - *Gather:* what files, examples and sites would I open?
+  - *Coach:* what would I tell a new hire (gotchas, edge cases, what success looks like)?
+- **Know the shape.** Most skills are one of four shapes, or a blend:
+  - a knowledge library (reference material consulted on demand)
+  - a voice and style guide
+  - a review rubric (a checklist run against a piece of work)
+  - a process playbook (steps with checkpoints)
 - **Separate the reusable from the per-use.** Decide what belongs in the piece and what the user will supply
   each time, and what must be checked against current sources rather than saved as standing guidance.
 - **Start small and iterate.** The first draft will not be perfect. Use it on real work, notice where it
   falls short, feed that back, and expect a few cycles.
 - **Ask only questions that matter,** and be judicious about length and complexity.
-- **Share only what you may.** Include only files and information the user is authorised and comfortable to
+- **Share only what you may.** Include only files and information the user is authorized and comfortable to
   share with the AI tool.
 
 From DAAF's framework practice:
@@ -337,16 +379,16 @@ script's own output."
 - *Restate:* "Whenever an analysis script writes an Excel table, compare every number in the table with
   the output it came from (a SAS listing, or the CSV an R or Stata script saved), and report any
   differences, before you use the table." Confirmed.
-- *Interview:* it happens weekly for three analysts, two working in SAS and one in R; the check is
-  identical every time (same cells, a rounding tolerance of 0.5 in the last shown digit); a mismatch should
-  stop the work and be reported; the gotchas are suppressed small cells shown as `*` and percentages stored
+- *Interview:* it happens weekly for three analysts, two working in SAS and one in R. The check is
+  identical every time (same cells, a rounding tolerance of 0.5 in the last shown digit). A mismatch should
+  stop the work and be reported. The gotchas are suppressed small cells shown as `*` and percentages stored
   as fractions.
-- *Inventory:* no skill covers it; `coding-standards` already requires printed checks but nothing compares
+- *Inventory:* no skill covers it. `coding-standards` already requires printed checks, but nothing compares
   workbook to source output.
 - *Mechanism:* same every time, so **a script**, plus **a one-line pointer in `CLAUDE.md`** so Claude
-  remembers to run it. A path-scoped rule for `**/*.sas` was considered; the user chose `CLAUDE.md`
+  remembers to run it. A path-scoped rule for `**/*.sas` was considered. The user chose `CLAUDE.md`
   because the check must also run after the R exports.
-- *Build:* `tools/check_excel_export_a.R`, since every project will run it; it takes the workbook and the
+- *Build:* `tools/check_excel_export_a.R`, since every project will run it. It takes the workbook and the
   source output as arguments, prints each comparison, and ends with `ERROR:` on any mismatch.
   Proposed `CLAUDE.md` line: "After a script writes an Excel table, run the newest letter of
   `tools/check_excel_export_*.R` on it from the kit folder, report the result, and note the tool and its
@@ -387,6 +429,6 @@ extra plan usage only when the review needs its own context window or independen
 
 ## About this skill
 - Source: new for daaf-copilot-lite, drawing on DAAF's (Data Analyst Augmentation Framework) framework-development mode and its `framework-engineer` agent, commit 99ac264 (2026-11-03), and the Skills Brainstorming Worksheet; adapted for Claude Code (the Claude Desktop app's Code tab).
-- Last updated: 2026-11-30. Written against: Claude Code documentation (code.claude.com: memory, permissions, hooks, skills and subagents pages, retrieved 2026-11-17 and 2026-11-25).
-- Owner: <team to assign>. Boundaries: writing a skill once chosen is `skill-authoring`; writing an agent once chosen is `agent-authoring`; writing a script follows `coding-standards`; ordinary analysis work is `research-orchestrator`.
+- Last updated: 2026-12-07. Written against: Claude Code documentation (code.claude.com: memory, permissions, hooks, skills and subagents pages, retrieved 2026-11-17 and 2026-11-25).
+- Owner: <team to assign>. Boundaries: writing a skill once chosen is `skill-authoring`. Writing an agent once chosen is `agent-authoring`. Writing a script follows `coding-standards`. Ordinary analysis work is `research-orchestrator`.
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.

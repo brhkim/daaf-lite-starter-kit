@@ -39,8 +39,8 @@ Every transformation follows three steps:
    and whether it matches the expectation. Investigate any surprise before moving on.
 
 In SAS, the log reports rows read and written for each step ("NOTE: The data set WORK.X has 41233
-observations and 12 variables.", with no thousands separator), but print your own comparison too, so the numbers are explicit and
-labelled.
+observations and 12 variables.", with no thousands separator). But print your own comparison too, so the
+numbers are explicit and labeled.
 
 ## Expected row counts by operation
 
@@ -109,9 +109,9 @@ Merges are the single most common source of silent errors. Check before and afte
   TRANSPOSE stops with an error that an ID value occurs twice; R `tidyr::pivot_wider` warns and
   produces list-columns; and pandas `pivot_table` silently averages the duplicates (its default
   aggregation is the mean). Check the count of distinct IDs equals the output row count.
-- **Wide to long:** check the output row count equals input rows times the number of columns
-  stacked, minus any empty cells you chose to drop, and that the values in the new column add up to
-  the same total as the wide columns did.
+- **Wide to long:** check that the output row count equals input rows times the number of columns
+  stacked, minus any empty cells you chose to drop. Also check that the values in the new column add
+  up to the same total as the wide columns did.
 
 ## Aggregation
 
@@ -126,10 +126,14 @@ Merges are the single most common source of silent errors. Check before and afte
 - **Weights.** If estimates should be weighted, confirm the weight was actually used, and that
   weighted totals match a known population total where one exists.
 
-**Missing group values are dropped silently in several tools:** SAS PROC MEANS and PROC SUMMARY drop
-rows with missing CLASS variables unless you add the `missing` option; PROC FREQ leaves missing values
-out of percentages unless you add `/ missing`; pandas `groupby` drops missing keys unless you pass
-`dropna=False`. R's dplyr `group_by` keeps them as their own group. Decide which you want and check.
+**Missing group values are dropped silently in several tools:**
+
+- SAS PROC MEANS and PROC SUMMARY drop rows with missing CLASS variables unless you add the `missing`
+  option
+- PROC FREQ leaves missing values out of percentages unless you add `/ missing`
+- pandas `groupby` drops missing keys unless you pass `dropna=False`
+
+R's dplyr `group_by` keeps them as their own group. Decide which you want and check.
 
 ## Spot-checking specific records
 
@@ -169,14 +173,14 @@ script:
   tolerance before looking (for example half a unit in the last digit shown); when the two sides came
   from different tools (SAS, Excel, Stata, R or Python), remember they can round exact halves
   differently (`visualization-design.md` § Rounding).
-- **Tools** (check the option names against your installed version): SAS
-  `proc compare base=work.old compare=work.new method=absolute criterion=1e-9 listall; id key; run;`
-  (sort both by the ID first; the output reports unequal values and unmatched keys); R
-  `waldo::compare(old, new, tolerance = 1e-9, max_diffs = Inf)` (its tolerance is a relative,
-  `all.equal()`-style test, not a per-cell absolute limit, and without `max_diffs = Inf` it may show only
-  the first 10 differences) or, for a per-cell absolute check, a join on the key with a difference column; Python
-  `pandas.testing.assert_frame_equal(old, new, check_exact=False, rtol=1e-9)` or a merge with
-  `indicator=True`.
+- **Tools** (check the option names against your installed version):
+  - SAS: `proc compare base=work.old compare=work.new method=absolute criterion=1e-9 listall; id key; run;`.
+    Sort both by the ID first. The output reports unequal values and unmatched keys.
+  - R: `waldo::compare(old, new, tolerance = 1e-9, max_diffs = Inf)`. Its tolerance is a relative,
+    `all.equal()`-style test, not a per-cell absolute limit. Without `max_diffs = Inf` it may show only the
+    first 10 differences. For a per-cell absolute check, use a join on the key with a difference column.
+  - Python: `pandas.testing.assert_frame_equal(old, new, check_exact=False, rtol=1e-9)` or a merge with
+    `indicator=True`.
 - **An unexplained difference is a finding,** even a small one. A difference the change was meant to
   cause is expected; say which differences those are before running the comparison.
 - **Keep the reference read-only.** Copy the earlier output into `inputs/` (or point to it with

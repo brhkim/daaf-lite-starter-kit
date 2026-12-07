@@ -134,10 +134,10 @@ Key checks:
 - **Sign and significance of pi**: Instruments should predict the endogenous
   variable in the expected direction
 - **F-statistic > 10**: Staiger & Stock (1997) rule of thumb for single
-  endogenous variable, now regarded as too lenient: with one instrument, Lee,
+  endogenous variable, now regarded as too lenient. With one instrument, Lee,
   McCrary, Moreira and Porter (2022) show an F of about 105 (104.7) is needed
-  for the usual 5% t-test with ±1.96, and their tF adjustment widens the
-  interval below that
+  for the usual 5% t-test with ±1.96. Below that, their tF adjustment widens the
+  interval
 - **`ivwald` with robust/clustered vcov**: Preferred first-stage strength
   check with non-IID errors
 

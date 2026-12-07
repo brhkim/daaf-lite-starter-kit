@@ -1,14 +1,14 @@
 # Briefing an agent and reading its report
 
 Read this when the user has agreed to launch one of the kit's helper agents. `SKILL.md` ("Agent management")
-says when delegating earns its cost and what to set up before launching; this file covers the brief itself and
+says when delegating earns its cost and what to set up before launching. This file covers the brief itself and
 what to do with the report.
 
 ## Writing a good brief
 
-An agent knows only what you tell it, plus `CLAUDE.md` and the skills its file preloads, and it cannot ask the user anything mid-run: the brief
-is the confirmed request. Before writing it, finish the set-up in `SKILL.md` ("Agent management"): the project
-folder exists, the inputs are copied in, and the report path is chosen.
+An agent knows only what you tell it, plus `CLAUDE.md` and the skills its file preloads. It cannot ask the user
+anything mid-run, so the brief is the confirmed request. Before writing it, finish the setup in `SKILL.md`
+("Agent management"): the project folder exists, the inputs are copied in, and the report path is chosen.
 
 A good brief has five parts:
 
@@ -20,9 +20,9 @@ Write to: <exact report path for code-scout or adversarial-reviewer; script fold
 Return: <what the final message must contain: outcome, files created, evidence, open questions>
 ```
 
-Name the inputs by their project-relative paths, and existing code by the folder it lives in (it is read in
-place, not copied). Say which language to use when the team works in more than
-one, and whether the team uses lettered versions or git mode, so the agent names files the right way.
+Name the inputs by their project-relative paths, and existing code by the folder it lives in. Existing code is
+read in place, not copied. Say which language to use when the team works in more than one. Also say whether the
+team uses lettered versions or git mode, so the agent names files the right way.
 
 Example, for a review:
 
@@ -47,5 +47,5 @@ Treat a report as evidence to weigh, not a verdict to pass on.
 - Relay the findings to the user with framing: what was checked, what was not, and what it means for their next
   decision. A PASS means "this reviewer found nothing in what it checked", not "this is correct".
 - If the report is thin, contradicts what you know, or claims a check without showing its output, say so.
-- Note in `SESSION_NOTES.md` what the agent produced and anything its report says should be added: agents never
+- Note in `SESSION_NOTES.md` what the agent produced and anything its report says should be added. Agents never
   edit the notes themselves.

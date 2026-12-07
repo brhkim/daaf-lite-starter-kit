@@ -1,8 +1,8 @@
 # Language and the pitch
 
 The briefing's most valuable part: showing, in the funder's exact words, why this project belongs in its
-portfolio. Funders write their priorities carefully; program officers read inquiries looking for their own
-frame. The goal is to translate the project into the funder's frame honestly, not to paste its slogans
+portfolio. Funders write their priorities carefully, and program officers read inquiries looking for their
+own frame. The goal is to translate the project into the funder's frame honestly, not to paste its slogans
 onto the project.
 
 ## Contents
@@ -15,15 +15,15 @@ onto the project.
 
 ## 1. Capturing a funder's language
 
-During the deep dive, collect from the sources log only (each quote with its URL and how it was captured; a
+During the deep dive, collect from the sources log only, with each quote's URL and how it was captured. A
 quote captured only via web fetch stays marked unverified until confirmed, as `SKILL.md` "Where the work goes"
-says):
+says. Collect from these layers:
 
 | Layer | Where | What to capture |
 |---|---|---|
 | Organization | Mission, vision, values, strategy or "our approach" page, president's letter | The 2–4 phrases that state what the whole foundation is for |
 | Program | Program or strategy page, call for proposals, FAQ | The problem statement, the stated goals, the named populations, the kinds of work funded and not funded |
-| Grants | Grant descriptions in the database or press releases | How the funder itself describes work it bought; this is the vocabulary its program officers actually use |
+| Grants | Grant descriptions in the database or press releases | How the funder itself describes work it bought. This is the vocabulary its program officers actually use |
 | Officers | Program officers' posts, talks, interviews | What they currently emphasize or worry about |
 
 Then build a **vocabulary list** for each funder: 8–15 distinctive phrases, each tagged with its layer and
@@ -76,16 +76,16 @@ grants are descriptive and policy-facing").
 | Re-labels the project in the funder's terms without changing the substance | Explains how the project's actual work advances the funder's stated goal |
 | Hides the stretch | States it, or leaves that funder off |
 
-Program officers read many inquiries that recite their own website back to them; a precise link between
+Program officers read many inquiries that recite their own website back to them. A precise link between
 one of their goals and one concrete piece of work is more persuasive than broad coverage. Program officers
 quoted in a grant-writing guide put it bluntly: "the more mirroring of language there is, the less actual
 fit there is" (sources in `grant-seeking-practice.md` section 2).
 
 So treat the vocabulary list as a **checklist of concepts the project must genuinely address**, not phrases
 to insert. Where a funder's term names something the project really does, show it with specifics (the
-policy, the data, the population). Where the funder's logic requires something the project lacks (for
+policy, the data, the population). Sometimes the funder's logic requires something the project lacks: for
 example, a named program, policy or practice that could change the outcome, when the project only documents
-a problem), say so in the crosswalk as a gap rather than covering it with the funder's words. Use exact
+a problem. Then say so in the crosswalk as a gap, rather than covering it with the funder's words. Use exact
 terms mainly for program names and required elements.
 
 ## 5. A good and a bad example

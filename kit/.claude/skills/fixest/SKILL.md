@@ -14,14 +14,14 @@ dimensions quickly. The same formula handles instrumental variables, difference-
 (two-way fixed effects and the Sun-Abraham estimator through `sunab()`), and event studies.
 Standard errors can be switched after estimation (IID, robust, one- or two-way clustered,
 Newey-West, Driscoll-Kraay, Conley spatial), and `etable()`, `coefplot()` and `iplot()` turn
-results into tables and plots. This skill carries the syntax and the traps; it does not decide
+results into tables and plots. This skill carries the syntax and the traps. It does not decide
 whether a fixed-effects or DiD design is credible for the question. That judgment belongs to the
 `data-scientist` skill (if installed) and, above all, to the analyst.
 
 **Part of the optional R pack.** This skill is one of the kit's R skills (`tidyverse`, `ggplot2`,
-`fixest`, `r-stats` and `tidymodels`). A team that does not use R can remove their folders from
-`.claude/skills/` (`/kit-setup` parks them without deleting anything; see the README's "Making it yours"). Other skills mention them only "if installed",
-so nothing else breaks.
+`fixest`, `r-stats` and `tidymodels`). A team that does not use R can park them: `/kit-setup` moves
+their folders out of `.claude/skills/` without deleting anything (see "Making it yours" in
+`DAAF_LITE_README.md`). Other skills mention them only "if installed", so nothing else breaks.
 
 ## What fixest is good at
 
@@ -38,9 +38,9 @@ so nothing else breaks.
 
 ## Before you start
 
-**Packages.** Check that the package is installed; never install it
-without asking (`CLAUDE.md`). Put the check at the top of the script, as in the example below, so
-a missing fixest stops the run with a plain message instead of a confusing error later.
+**Packages.** Check that the package is installed, and never install it without asking
+(`CLAUDE.md`). Put the check at the top of the script, as in the example below. Then a missing
+fixest stops the run with a plain message instead of a confusing error later.
 
 **Work file-first.** Save every regression to a script under the project's `scripts/` folder. Run
 it from its file with a log, as `coding-standards` shows (if installed; "Running scripts"), and
@@ -97,11 +97,10 @@ describes.
 
 ## Reference files
 
-The references live in `.claude/skills/fixest/references/`. Open only the one the task needs;
-do not load them all. The routing below applies to advice as much as to code:
-recommending a standard-error choice or reviewing a DiD plan calls for the reference just as
-writing the script does, because the references carry exact argument names and defaults that
-general knowledge gets wrong.
+The references live in `.claude/skills/fixest/references/`. Open only the one the task needs,
+and do not load them all. The routing below applies to advice as much as to code. Recommending a
+standard-error choice or reviewing a DiD plan calls for the reference just as writing the script
+does. The references carry exact argument names and defaults that general knowledge gets wrong.
 
 | File | Read when… |
 |------|------------|
@@ -216,10 +215,10 @@ iplot(fit)                       # event-study or i() plot
 
 ## Habits that keep fixest results trustworthy
 
-1. **Write `vcov` every time.** Since fixest 0.13 the default is IID standard errors; before
+1. **Write `vcov` every time.** Since fixest 0.13 the default is IID standard errors. Before
    0.13, models with fixed effects were clustered by the first fixed effect (models without
    fixed effects were IID). Old code that relied on the default now usually gives smaller
-   standard errors; the only notice is a startup message after an upgrade, not a warning at
+   standard errors. The only notice is a startup message after an upgrade, not a warning at
    estimation time. An explicit `vcov` also tells a reviewer what you assumed.
 2. **Cluster at least at the level of assignment.** A state policy calls for state clusters, even
    when the rows are schools. Say in `ASSUMES` why you chose the level.
@@ -232,7 +231,7 @@ iplot(fit)                       # event-study or i() plot
    fixed effects with staggered adoption can give estimates with the wrong sign.
 6. **Report the first stage for IV.** Show the first-stage F or Wald statistic alongside the
    IV estimate.
-7. **Describe the estimate honestly.** Fixed effects remove stable differences; they do not by
+7. **Describe the estimate honestly.** Fixed effects remove stable differences. They do not by
    themselves make an estimate causal. Wording findings is covered by `science-communication`
    (if installed).
 
@@ -240,8 +239,8 @@ iplot(fit)                       # event-study or i() plot
 
 Name the method paper or package you relied on, and say whether you opened it in this
 conversation (`CLAUDE.md`, "Say what you actually checked"). For fixest itself that is Bergé,
-Butts and McDermott (2026), the paper `citation("fixest")` prints, and the package documentation;
-for staggered DiD with `sunab()`, Sun and Abraham (2021). The reference files list the method
+Butts and McDermott (2026), the paper `citation("fixest")` prints, and the package documentation.
+For staggered DiD with `sunab()`, it is Sun and Abraham (2021). The reference files list the method
 papers for each topic.
 
 ## Related skills
@@ -260,6 +259,6 @@ All are part of this kit; use each one if installed.
 
 ## About this skill
 - Source: ported from DAAF (Data Analyst Augmentation Framework) `fixest` skill, commit 99ac264 (2026-11-03); adapted for Claude Code (the Claude Desktop app's Code tab); ported from daaf-copilot-lite.
-- Last updated: 2026-11-29. Written against: fixest 0.14.0 (R 4.5.3). Checked against the package documentation on 2026-11-03; newer releases then: fixest 0.14.2, R 4.6.2. fixest 0.14.0 also fixed a degrees-of-freedom bug in models with several fixed effects, so p-values can differ slightly from 0.13.x (verify against your version).
+- Last updated: 2026-12-03. Written against: fixest 0.14.0 (R 4.5.3). Checked against the package documentation on 2026-11-03; newer releases then: fixest 0.14.2, R 4.6.2. fixest 0.14.0 also fixed a degrees-of-freedom bug in models with several fixed effects, so p-values can differ slightly from 0.13.x (verify against your version).
 - Owner: <team to assign>. Boundaries: `r-stats` for regression without fixed effects; `tidymodels` for predictive machine learning; `data-scientist` for choosing the method or design; `ggplot2` for custom figures.
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.

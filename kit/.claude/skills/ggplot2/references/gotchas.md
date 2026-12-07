@@ -19,13 +19,13 @@ geom_abline, geom_smooth, geom_ribbon (outline):**
 **For geom_bar, geom_col (border):**
 - `size` is **ignored** -- the 3.x size-to-linewidth fallback was removed in 4.0
   (#4848); the border keeps its default width. Expect a warning such as
-  `Ignoring unknown parameters: 'size'` (behaviour described for 4.0.2; check the
+  `Ignoring unknown parameters: 'size'` (behavior described for 4.0.2; check the
   warning on your version)
 - Use `linewidth` for border width
 
 **For geom_boxplot, geom_crossbar (border):**
 - `size` still maps to line width in 4.0.2 (crossbar emits a lifecycle
-  deprecation warning; boxplot converts silently; behaviour described for 4.0.2,
+  deprecation warning; boxplot converts silently; behavior described for 4.0.2,
   so check the warning on your version) -- do not rely on this
 - Use `linewidth` for border width
 

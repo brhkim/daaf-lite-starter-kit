@@ -16,22 +16,25 @@ license: MIT
 
 # R Stats
 
-R's statistical modeling toolkit: base `stats` (`lm()`, `glm()`, classical tests,
-time series) with the packages that complete it: `sandwich` for robust and
-clustered variance estimators, `lmtest` for testing coefficients with any
-covariance matrix, `car` for diagnostics and hypothesis tests, `MASS` for
-negative binomial, ordered logit and robust regression, `broom` for tidy output,
-`modelsummary` for regression tables, and `marginaleffects` for effects on the
-response scale. Use it for estimation and inference with these models. Use
-`fixest` when the model absorbs fixed effects or is a panel or
-difference-in-differences design, `tidymodels` when the goal is predicting new
-cases, and `data-scientist` to decide which method answers the question (each if
-installed).
+This skill covers R's statistical modeling toolkit: base `stats` (`lm()`, `glm()`,
+classical tests, time series) and the packages that complete it:
+
+- `sandwich` for robust and clustered variance estimators
+- `lmtest` for testing coefficients with any covariance matrix
+- `car` for diagnostics and hypothesis tests
+- `MASS` for negative binomial, ordered logit and robust regression
+- `broom` for tidy output, and `modelsummary` for regression tables
+- `marginaleffects` for effects on the response scale
+
+Use it for estimation and inference with these models. Use `fixest` when the model
+absorbs fixed effects or is a panel or difference-in-differences design. Use
+`tidymodels` when the goal is predicting new cases, and `data-scientist` to decide
+which method answers the question (each if installed).
 
 **Part of the optional R pack.** This skill is one of the kit's R skills (`tidyverse`, `ggplot2`,
-`fixest`, `r-stats` and `tidymodels`). A team that does not use R can remove their folders from
-`.claude/skills/` (`/kit-setup` parks them without deleting anything; see the README's "Making it yours"). Other skills mention them only "if installed",
-so nothing else breaks.
+`fixest`, `r-stats` and `tidymodels`). A team that does not use R can park them: `/kit-setup` moves
+their folders out of `.claude/skills/` without deleting anything (see "Making it yours" in
+`DAAF_LITE_README.md`). Other skills mention them only "if installed", so nothing else breaks.
 
 ## Which Skill Owns the Model?
 
@@ -56,9 +59,9 @@ to `fixest`. `references/gotchas.md` § 7 lists the boundary in detail.
   from its file with a log, as `coding-standards` shows (if installed; "Running
   scripts"), and name it as `coding-standards` says (if installed). The
   `tidyverse` skill (if installed) adds what is specific to running R.
-- **Packages.** Check that the package is installed; never install it without
-  asking (`CLAUDE.md`). `stats` ships with R and `MASS` is a recommended
-  package that comes with it; sandwich, lmtest, car, broom, modelsummary,
+- **Packages.** Check that the package is installed, and never install it without
+  asking (`CLAUDE.md`). `stats` ships with R, and `MASS` is a recommended package
+  that comes with it. The packages sandwich, lmtest, car, broom, modelsummary,
   marginaleffects, tseries and forecast may not be installed. Check with
   `packageVersion("sandwich")` in a script.
 - **Print what a reviewer needs.** Rows in the file versus observations used
@@ -132,9 +135,9 @@ releases, so check `packageVersion()` when an example fails.
 Checked against the package documentation on 2026-11-03; newer releases then: R
 4.6.2, sandwich 3.1-3, broom 1.0.13, MASS 7.3-66 and marginaleffects 1.0.0
 (verify against your version). marginaleffects 1.0.0 (September 2026) removed the
-`byfun` argument and `autodiff()`, which this skill does not use; the functions,
-arguments and output columns used here are documented as unchanged, but joint
-tests by name are stricter, so re-run the `hypotheses(..., joint = )` examples.
+`byfun` argument and `autodiff()`, which this skill does not use. The functions,
+arguments and output columns used here are documented as unchanged. But joint tests
+by name are stricter, so re-run the `hypotheses(..., joint = )` examples.
 R 4.6.0 changed `wilcox.test()` p-values for small samples with ties (see
 `references/tests.md`).
 
@@ -163,7 +166,7 @@ R 4.6.0 changed `wilcox.test()` p-values for small samples with ties (see
 
 The references apply to advice as much as to code. When recommending a model,
 reviewing an analysis plan, or answering a question that touches one of these
-topics, open the reference: it carries caveats and exact function signatures that
+topics, open the reference. It carries caveats and exact function signatures that
 general knowledge gets wrong (for example, `vcovHAC()` silently ignores a
 `kernel =` argument).
 
@@ -248,10 +251,10 @@ y ~ 0 + x1             # no intercept
 3. Two models fitted on different rows (different missing values) are not
    comparable with `anova()`; fit both on the same complete cases.
 4. `anova(fit)` is sequential (order-dependent); use `car::Anova(type = "II")`.
-5. Clustered SEs with few clusters are unreliable. As rules of thumb (no single
-   source sets these cut-offs): about 50 or more clusters is fine; with 20 to 49,
-   use a small-sample correction (such as CR3) or a wild cluster bootstrap; with
-   fewer than about 20, a wild cluster bootstrap. Say so, and ask
+5. Clustered SEs with few clusters are unreliable. No single source sets these
+   cut-offs, but as rules of thumb: about 50 or more clusters is fine. With 20 to
+   49, use a small-sample correction (such as CR3) or a wild cluster bootstrap.
+   With fewer than about 20, use a wild cluster bootstrap. Say so, and ask
    `data-scientist` (if installed) about the alternatives.
 
 ## Matching SAS or Stata Output
@@ -276,9 +279,8 @@ Where results usually disagree, and why:
   value by default, so with a 0/1 outcome it models Y = 0 unless you add
   `(EVENT='1')` or `DESCENDING`. R models y = 1. Signs flip. For an ordinal
   outcome, `PROC LOGISTIC` models the cumulative probability of the lower levels
-  with intercept *plus* x′β, while `ologit` and `polr()` use cutpoint *minus* xβ,
-  so the slope signs differ; check one coefficient's sign against the other
-  program.
+  with intercept *plus* x′β. `ologit` and `polr()` use cutpoint *minus* xβ, so the
+  slope signs differ. Check one coefficient's sign against the other program.
 - **Reference categories.** R and Stata use the first level as the reference.
   SAS `CLASS` variables use the last level by default, and `PROC LOGISTIC` uses
   effect coding unless `PARAM=REF`. Coefficients differ until these match.
@@ -286,14 +288,15 @@ Where results usually disagree, and why:
   SEs (see `references/robust-se.md`, which documents R's defaults).
 - **Rows used.** All three drop rows with a missing value in the model. haven
   reads SAS special and Stata extended missings as tagged `NA`, which R drops
-  like any other `NA`; the usual mismatch is a missing-value code stored as a
-  number (-9, 999) or a CSV export that writes `.a` or `.` as text. Compare the
+  like any other `NA`. The usual mismatch is a missing-value code stored as a
+  number (-9, 999), or a CSV export that writes `.a` or `.` as text. Compare the
   number of observations each program used before comparing coefficients.
 
 ## Naming What You Relied On
 
 Name the estimator and the package that computed the standard errors in the
-methods note. Name the method paper or package you relied on, and say whether you opened it in this conversation (`CLAUDE.md`, "Say what you actually checked").
+methods note. Name the method paper or package you relied on, and say whether you
+opened it in this conversation (`CLAUDE.md`, "Say what you actually checked").
 `citation("sandwich")` prints the reference for the installed version. The main
 ones:
 
@@ -318,6 +321,6 @@ ones:
 
 ## About this skill
 - Source: ported from DAAF (Data Analyst Augmentation Framework) `r-stats` skill, commit 99ac264 (2026-11-03); adapted for Claude Code (the Claude Desktop app's Code tab); ported from daaf-copilot-lite.
-- Last updated: 2026-11-29. Written against: R 4.5.3 stats; sandwich 3.1-1, lmtest 0.9-40, car 3.1-5, broom 1.0.12, MASS 7.3-65, modelsummary 2.6.0, marginaleffects 0.32.0. Checked against the package documentation on 2026-11-03; newer releases then: R 4.6.2, sandwich 3.1-3, broom 1.0.13, MASS 7.3-66, marginaleffects 1.0.0 (verify against your version; see Version Notes).
+- Last updated: 2026-12-03. Written against: R 4.5.3 stats; sandwich 3.1-1, lmtest 0.9-40, car 3.1-5, broom 1.0.12, MASS 7.3-65, modelsummary 2.6.0, marginaleffects 0.32.0. Checked against the package documentation on 2026-11-03; newer releases then: R 4.6.2, sandwich 3.1-3, broom 1.0.13, MASS 7.3-66, marginaleffects 1.0.0 (verify against your version; see Version Notes).
 - Owner: <team to assign>. Boundaries: `fixest` for absorbed fixed effects, panel and difference-in-differences regressions; `tidymodels` for predictive machine-learning workflows; `tidyverse` for data preparation; `ggplot2` for figures; `data-scientist` for method choice and assumptions (each if installed).
 - Content beyond this skill is general model knowledge. Say so, and offer to check against the installed version's documentation.

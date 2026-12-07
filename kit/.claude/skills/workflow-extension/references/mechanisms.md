@@ -6,19 +6,19 @@ cost, how to test it, and its traps. Facts come from the Claude Code documentati
 retrieved 2026-11-17 and 2026-11-25); those marked **check in your version** were unclear or untested on a
 team laptop, so confirm them before relying on them.
 
-Every change to a shared file below, and every edit to an existing skill, is shown to the user as a proposed
-change and applied only with their explicit approval, after a before-copy is saved with a shell copy in the
-extension project's `inputs/` folder (or, in git mode, after the file is committed; `SKILL.md`, "Where the
-work lives"). Some of these files are protected by the kit itself: Claude Code asks the user before Claude's
-own file tools edit `CLAUDE.md`, `.claude/settings.json` or anything in `.claude/hooks/`, in every permission
-mode. A shell command that writes them may not ask (`.claude/hooks/README.md`, "Known gaps"), so make these
-edits with the file tools only.
+Show the user every change to a shared file below, and every edit to an existing skill, as a proposed change.
+Apply it only with their explicit approval. Before applying it, save a before-copy with a shell copy in the
+extension project's `inputs/` folder. In git mode, commit the file first instead of saving a before-copy
+(`SKILL.md`, "Where the work lives"). Some of these files are protected by the kit itself: Claude Code asks
+the user before Claude's own file tools edit `CLAUDE.md`, `.claude/settings.json` or anything in
+`.claude/hooks/`, in every permission mode. A shell command that writes them may not ask
+(`.claude/hooks/README.md`, "Known gaps (accepted)"), so make these edits with the file tools only.
 
 ## 1. A line in `CLAUDE.md` (or its Team settings)
 
 **What it is.** `CLAUDE.md` in the kit folder is read at the start of every session, by the main
 conversation and by every helper agent. Claude Code also loads any `CLAUDE.md` in folders above the kit
-folder, and a personal `CLAUDE.local.md` beside it; when they disagree, Claude is left to guess, so keep
+folder, and a personal `CLAUDE.local.md` beside it. When they disagree, Claude is left to guess, so keep
 team rules in the kit's file. A team choice (a language, a folder layout, git or not) goes in the Team
 settings block, which `/kit-setup` can fill in.
 
@@ -39,7 +39,7 @@ that applies only sometimes, belongs in a skill or a path-scoped rule.
 rule should apply and one where it should not.
 
 **Traps.** Put the rule in one place only: the same rule in `CLAUDE.md` and a skill will drift apart. Never
-run `/init`: it would rewrite `CLAUDE.md` around code-base conventions; if someone ran it, decline its
+run `/init`: it would rewrite `CLAUDE.md` around code-base conventions. If someone ran it, decline its
 suggestions. The rules under "Integrity rules (keep these)" are the kit's floor: change Team settings and
 kit defaults, not those.
 
@@ -61,8 +61,8 @@ Why: workbooks often hold official tables, and an overwritten sheet cannot be re
 **Good for.** Rules for one language or one folder (`**/*.sas`, `**/*.do`, `legacy_code/**`). Cheaper than
 `CLAUDE.md` because it loads only when relevant.
 
-**Test.** A new session; work on a matching file and confirm the rule is followed; work on a non-matching
-file and confirm it is not mentioned.
+**Test.** Start a new session. Work on a matching file and confirm the rule is followed. Work on a
+non-matching file and confirm the rule is not mentioned.
 
 **Check in your version.** That patterns resolve from the kit folder as expected when it is not a git
 repository.
@@ -74,10 +74,14 @@ judgment means a skill.
 
 **Format.** Follow `coding-standards`: the standard header, file names and versions, printed checks,
 versions at the end. A script meant for one project lives in that project's `scripts/`. A script that
-several projects reuse is a **tool**: it lives in the kit's top-level `tools/` folder (promoted there when a
-second project needs it), takes its input and output paths as arguments rather than assuming a project
-layout, prints its checks, and ends with a clearly marked `ERROR:` line when a check fails. For its naming,
-its `OWNER:` line and how to run it from the kit folder, see `tools/README.md`. Its log goes in the
+several projects reuse is a **tool**. It lives in the kit's top-level `tools/` folder, promoted there when a
+second project needs it. A tool:
+
+- takes its input and output paths as arguments rather than assuming a project layout
+- prints its checks
+- ends with a clearly marked `ERROR:` line when a check fails
+
+For its naming, its `OWNER:` line and how to run it from the kit folder, see `tools/README.md`. Its log goes in the
 project's logs folder (Team settings in `CLAUDE.md`; default `output/logs/`), as for any script.
 
 The project's `SESSION_NOTES.md` names the tool and the letter it ran.
@@ -124,9 +128,9 @@ Everything else in its instructions is followed, not enforced.
 ### Permission rules in `.claude/settings.json`
 
 `.claude/settings.json` in the kit folder holds the kit's permission rules, under `permissions.ask` (Claude
-Code asks the user first) and `permissions.deny` (Claude Code refuses). Rules are checked in the order deny,
-then ask, then allow, in every permission mode: an `ask` rule prompts even in auto mode, and "Yes, and don't
-ask again" cannot silence it. Rule shapes the kit uses:
+Code asks the user first) and `permissions.deny` (Claude Code refuses). Claude Code checks rules in the order
+deny, then ask, then allow, in every permission mode. An `ask` rule prompts even in Auto mode, and "Yes,
+and don't ask again" cannot silence it. Rule shapes the kit uses:
 
 | Rule | Matches |
 |------|---------|
@@ -141,20 +145,20 @@ ask again" cannot silence it. Rule shapes the kit uses:
 Use `ask` by default: a false alarm costs one click, while a `deny` tempts the model to look for another
 route. Keep `deny` for things that are never legitimate in the team's work.
 
-**Format.** Show the whole changed array in the proposal. Keep the file valid JSON (a missing comma breaks
-every rule in it), and after the edit read it back and check that it parses: a read-only
+**Format.** Show the whole changed array in the proposal. Keep the file valid JSON: a missing comma breaks
+every rule in it. After the edit, read it back and check that it parses: a read-only
 `Get-Content .claude\settings.json -Raw | ConvertFrom-Json` in PowerShell, or `python3 -m json.tool
-.claude/settings.json` on a Mac. Never add `defaultMode`, `disableAutoMode` or `autoMode`: the kit is
-designed for the user's own choice of mode, and a project file cannot set auto mode anyway.
+.claude/settings.json` on a Mac. Never add `defaultMode`, `disableAutoMode` or `autoMode`. The kit is
+designed for the user's own choice of mode, and a project file cannot set Auto mode anyway.
 
 **Test.** Claude Code picks up the change in the running session. Ask Claude to do the covered thing and
-see the prompt or the refusal; then try a near miss that should not be caught.
+see the prompt or the refusal. Then try a near miss that should not be caught.
 
 **Traps.** A rule sees the command as written, not what a script does when it runs. `Edit(...)` and `Read(...)`
-ask rules cover Claude's own file tools; whether they also catch shell commands (`Set-Content`, `>>`,
+ask rules cover Claude's own file tools. Whether they also catch shell commands (`Set-Content`, `>>`,
 `cat`, `Get-Content`) is **check in your version**, which is why the kit's guards also watch shell commands
-that change originals. Never loosen or remove a kit rule
-without the kit maintainer, and explain the trade-off first (README, "Making it yours").
+that change originals. Never loosen or remove a kit rule without the kit maintainer, and explain the
+trade-off first (README, "Making it yours").
 
 ### Another folder of originals
 
@@ -162,8 +166,8 @@ To protect a further folder of originals (for example `legacy_code/`), make **tw
 can change a file in two ways:
 
 1. a line `legacy_code/` in `.claude/hooks/protected-paths.txt`, which the kit's guard scripts read to catch
-   shell commands that overwrite, move or delete existing files there; and
-2. an ask rule `Edit(**/legacy_code/**)` in `.claude/settings.json`, which catches Claude's own file tools.
+   shell commands that overwrite, move or delete existing files there
+2. an ask rule `Edit(**/legacy_code/**)` in `.claude/settings.json`, which catches Claude's own file tools
 
 `/kit-setup` makes both edits for you. Test on a throwaway file you create in that folder for the test, never
 on an original: one shell copy over it and one write to it with Claude's file tools should both prompt. Answer
@@ -173,9 +177,9 @@ No to both, then delete the throwaway file yourself.
 
 One person's preferences go in files only they use, in the kit folder: `CLAUDE.local.md` for instructions,
 `.claude/settings.local.json` for permission rules (Claude Code writes the latter itself when someone picks
-"Yes, and don't ask again"). Keep both out of git (the kit's `gitignore.example` lists them). Rules for auto
-mode's classifier (`autoMode`) are ignored in project files; a person can add them in their own
-`~/.claude/settings.json`, an organization in its managed settings.
+"Yes, and don't ask again"). Keep both out of git (the kit's `gitignore.example` lists them). Rules for Auto
+mode's classifier (`autoMode`) are ignored in project files. A person can add them in their own
+`~/.claude/settings.json`, and an organization in its managed settings.
 
 ## 7. A hook (the kit's guard scripts)
 
@@ -185,26 +189,32 @@ before a tool call (`PreToolUse`), where it can say nothing, ask the user, or re
 in `.claude/settings.json`, sharing `.claude/hooks/protected-paths.txt`. `.claude/hooks/README.md` says what
 they check, how to change them and how to run their test battery.
 
-**Recommend a change only when** an instruction has demonstrably failed on real work, the rule matters (data
-protection, originals being overwritten), and a permission rule (section 6) cannot express it, for example
-because the check depends on whether a file already exists, or on what a `cmd /c "…"` or `bash -c '…'` body
-does. Involve the kit maintainer (named in Team settings in `CLAUDE.md`) before drafting. Never add a hook
+**Recommend a change only when** all three hold:
+
+- an instruction has demonstrably failed on real work
+- the rule matters (data protection, originals being overwritten)
+- a permission rule (section 6) cannot express it, for example because the check depends on whether a file
+  already exists, or on what a `cmd /c "…"` or `bash -c '…'` body does
+
+Involve the kit maintainer (named in Team settings in `CLAUDE.md`) before drafting. Never add a hook
 to a skill's or an agent's frontmatter: keep every hook in `.claude/settings.json`.
 
 **Design rules the kit's guards follow** (a new check must follow them too):
 
 - **Both shells.** Every check exists in `guard.ps1` (Windows PowerShell 5.1, ASCII only) and in `guard.sh`
   (bash 3.2 on a Mac and Git Bash on Windows), so Windows and Mac stay protected alike.
-- **Fail open.** Any error, unreadable input or timeout prints nothing and exits 0, so the command goes on
-  to the permission mode instead of blocking all work. A guard is therefore never the only line of defence.
-- **Ask by default.** Refuse only what is never legitimate (download-and-run, hidden commands, administrator
-  requests); a refusal tempts the model to try another spelling.
+- **Fail open.** Any error, unreadable input or timeout prints nothing and exits 0, so the guard lets the
+  command through to the permission mode instead of blocking all work. A guard is therefore never the only
+  line of defense.
+- **Ask by default.** Refuse only what is never legitimate: downloading code and running it straight away,
+  hidden (encoded) commands and requests for administrator rights. A refusal tempts the model to try another
+  spelling.
 - **Match command words, never raw text,** so prose in commit messages, `echo` text and search patterns is
   never caught.
 
 **Test, on Windows PowerShell 5.1 and on macOS:** add cases to the battery in `.claude/hooks/tests/`
-(a call it must stop, a call it must allow, a near miss) and run it as `.claude/hooks/README.md` says; then
-one live try in a new session.
+(a call it must stop, a call it must allow, a near miss) and run it as `.claude/hooks/README.md` says. Then
+make one live try in a new session.
 
 **Traps.** A hook entry with a typo is dropped and a matcher that names no real tool never fires, so a rule
 can look installed and do nothing: always test that it catches what it should. A slow guard slows every
@@ -215,7 +225,7 @@ command; keep it fast, with no network calls.
 A connector or MCP server links Claude to an outside tool or data source (a database, a ticket system, a
 drive). The Desktop app lists connectors in its settings; a project can also configure servers in
 `.mcp.json`. Either adds software to install and maintain, and data may leave the laptop. For most research
-teams it is rarely the right answer; if it comes up, involve the kit maintainer and IT, and prefer a script
+teams it is rarely the right answer. If it comes up, involve the kit maintainer and IT, and prefer a script
 that reads an export.
 
 ## 9. Combinations that work well

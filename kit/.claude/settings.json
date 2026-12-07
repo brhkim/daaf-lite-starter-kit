@@ -35,6 +35,10 @@
     "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
   },
   "skillListingBudgetFraction": 0.03,
+  "claudeMdExcludes": [
+    "**/_daaf_lite_update/**",
+    "**/_update_backup_*/**"
+  ],
   "hooks": {
     "PreToolUse": [
       {

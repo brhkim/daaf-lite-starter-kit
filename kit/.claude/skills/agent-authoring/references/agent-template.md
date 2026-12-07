@@ -5,12 +5,20 @@ weak versions, lists the mistakes that most often make an agent unreliable, and 
 checklist to run before the team relies on a new agent.
 
 The template is a slimmed-down version of a longer, twelve-section design. The parts kept are the ones
-that make a difference for a small team: a clear role, a stated difference from the nearest agent, explicit
-inputs, explicit boundaries, a fixed report location and shape, and clear stopping rules. The kit's helper
-agents (as shipped: `code-scout`, `coding-assistant`, `adversarial-reviewer` in `.claude/agents/`) cover the same
-ground with their own section names ("What you receive", "The report", "An honest limit"); read them as
-worked examples. Where this file and those agents differ on a kit rule (verdict labels, report
-locations), the agents are right.
+that make a difference for a small team:
+
+- a clear role
+- a stated difference from the nearest agent
+- explicit inputs
+- explicit boundaries
+- a fixed report location and shape
+- clear stopping rules
+
+The kit's helper agents (as shipped: `code-scout`, `coding-assistant`, `adversarial-reviewer` in
+`.claude/agents/`) cover the same ground with their own section names, such as "What you receive" and "An
+honest limit". Their report section is "The report" (in `coding-assistant`, "Your report"). Read them as
+worked examples. Where this file and those agents differ on a kit rule (verdict labels, report locations),
+the agents are right.
 
 ## 1. Role
 
@@ -22,7 +30,7 @@ locations), the agents are right.
 | "You are an adversarial reviewer. Your job is to find what is wrong with a result before anyone relies on it: bad joins, lost rows, silent type changes, claims the numbers do not support. Motto: try to break it; stop when it holds." | "You help review code." |
 | "You map unfamiliar research codebases so the user can find things fast. You answer 'where is X?' and 'what does Y do?' with file and line references, and change nothing except your own report." | "You are an expert software engineer." |
 
-## 2. How you differ from your neighbour
+## 2. How you differ from your neighbor
 
 **What:** the one thing this agent does that the most similar agent (kit or built-in) does not, and when
 the user should use the other one. A three-row table works well:
@@ -42,7 +50,7 @@ instead.
 ## 3. Inputs you expect
 
 **What:** each input, how the agent uses it, and what to do when it is missing. All inputs arrive in the
-brief the main conversation writes; the agent cannot ask the user. Open the section by saying so:
+brief the main conversation writes. The agent cannot ask the user. Open the section by saying so:
 
 ```markdown
 Your brief is the user's confirmed request: do not stop to ask the user or to confirm it again. Where it
@@ -65,28 +73,29 @@ it is unclear or something needs the user's decision, stop and report back with 
 **What:** three short lists and the honest-limit sentence.
 
 ```markdown
-- Read: anything inside the project folder and the files the brief names. Do not read outside them; if
+- Read: anything inside the project folder and the files the brief names. Do not read outside them. If
   the trail leads elsewhere, say so in the report.
 - Write only: `research/<project>/reviews/NN_<topic>_review.md` and new scripts under
   `research/<project>/scripts/review/` named `NN_slug_review_<letter>.<ext>`.
 - Never change: the files you review, the user's data, workbooks or existing code, or any existing
   script.
-- Some limits are enforced (Claude Code asks the user before changes to data/raw/ or inputs/, recursive
-  deletes outside scripts/scratch/ and installs); this list is an instruction. Depending on the user's
-  permission mode, they see a prompt before each write, or Claude Code's classifier reviews it; every path
-  you write must be one listed above.
+- Some limits are enforced: Claude Code asks the user before you change anything in data/raw/, inputs/ or
+  another protected folder, delete a whole folder outside scripts/scratch/, or install, update or remove
+  software. The rest of this list is an instruction. Depending on the user's permission mode, the user sees
+  a permission prompt before each write, or Claude Code's classifier reviews it. Every path you write must
+  be one listed above.
 - You do not launch other agents (you have no tool for it).
 ```
 
 **Why the honest-limit sentence:** it tells the agent that its writes are checked, which makes it more
-careful, and it reminds whoever reads the file that only the `tools` list and the kit's settings are
-enforced; the rest is instruction.
+careful. It also reminds whoever reads the file that only the `tools` list and the kit's settings are
+enforced. The rest is instruction.
 
 ## 5. How to work
 
-**What:** numbered steps for the normal path. Steps are actions; reasons go beside them. Give one default
-way, not a menu. Put the skills it must follow in its `skills:` list so they are loaded at start-up, and
-name any reference files it needs by path, because those are not loaded for it:
+**What:** numbered steps for the normal path. Steps are actions, and reasons go beside them. Give one default
+way, not a menu. Put the skills it must follow in its `skills:` list so they are loaded at start-up. Name any
+reference files it needs by path, because those are not loaded for it:
 
 ```markdown
 1. Read the script(s) under review end to end before running anything. Write down, in your own words,
@@ -141,11 +150,14 @@ A shape that works for most agents:
 **Confidence with a reason.** "Medium" alone says nothing. "Medium: row counts verified for both merges,
 but the 2019 county split could not be checked without the crosswalk file" tells the user what to do.
 
-**Verdicts (for checking agents).** The kit uses three labels and no others. PASS means you looked hard
-in the places that matter, found nothing wrong, and can say why; WARNING means issues the user should
-know about that do not invalidate the result; BLOCKER means the result is wrong or unsupported and should
-not be used until fixed. Findings are BLOCKER or WARNING, and the overall verdict is the most serious
-finding (PASS when there are none). BLOCKER is for correctness, never for style.
+**Verdicts (for checking agents).** The kit uses three labels and no others:
+
+- **PASS** means you looked hard in the places that matter, found nothing wrong, and can say why.
+- **WARNING** means issues the user should know about that do not invalidate the result.
+- **BLOCKER** means the result is wrong or unsupported and should not be used until fixed.
+
+Findings are BLOCKER or WARNING, and the overall verdict is the most serious finding (PASS when there are
+none). BLOCKER is for correctness, never for style.
 
 ## 7. When to stop
 
@@ -165,12 +177,12 @@ The last line is the kit's stop rule from `CLAUDE.md` ("Working with the user"),
 "stop and report back" in place of "stop and ask". Quote it the same way in any agent that works on data.
 
 When stopping early, the report says what was found, the evidence, what it means, the options, and a
-recommendation, then hands back to the main conversation, which takes the question to the user.
+recommendation. Then the agent hands back to the main conversation, which takes the question to the user.
 
 ## 8. Your final reply
 
-**What:** what the agent says when it hands back to the main conversation. Keep it short; the report
-holds the detail (an agent with no report file puts its report here instead).
+**What:** what the agent says when it hands back to the main conversation. Keep it short: the report
+holds the detail. An agent with no report file puts its report here instead.
 
 ```markdown
 Reply with two or three sentences: the outcome (for a reviewer, the verdict), the most important finding
@@ -190,7 +202,7 @@ if any, and the report's path.
 | 7 | Vague stopping rule | The agent either stops too early or keeps going to look thorough | State "done when", the depth rule, and early-stop conditions |
 | 8 | Named like a built-in (`general-purpose`, `Explore`, `Plan`) | Confusing to users and to Claude | Name it for what it produces |
 | 9 | Assumes the agent saw the conversation | It did not; it only has its file and the task | Ask for every input explicitly in section 3 |
-| 10 | Generic advice ("write clean code") | Uses up the body without changing behaviour | Specific, checkable instructions with reasons |
+| 10 | Generic advice ("write clean code") | Uses up the body without changing behavior | Specific, checkable instructions with reasons |
 | 11 | Tells the agent to ask the user | It cannot; it ends its run with a question and nothing done | The brief is the confirmed request; record assumptions, or stop and report back with the question |
 
 ## Review checklist (before the team relies on an agent)
@@ -215,7 +227,7 @@ Body:
 - [ ] Report path pattern and report shape, outcome first, evidence for every finding, files created listed.
 - [ ] "Done when", the depth rule, and early-stop conditions.
 - [ ] Final reply described.
-- [ ] Focused (most good agents are 100–250 lines; the whole body loads on every run).
+- [ ] Focused (most good agents are 100–250 lines, and the whole body loads on every run).
 
 Tested:
 

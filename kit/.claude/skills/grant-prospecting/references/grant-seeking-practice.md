@@ -42,7 +42,7 @@ cycle (rates, deadlines, caps) must be re-checked on the funder's page during a 
    Gates and Arnold Ventures, 20% at Sloan and at Arnold Ventures for nonprofits under $50M, and none at
    all on small grants (Spencer and Russell Sage pay no indirects at or below $75,000). MacArthur (29%) and
    Ford (minimum 25%) are the generous exceptions for nonprofits. A university applicant may need an
-   internal waiver of its federal rate; a think tank may lose money on a project grant. The skill should
+   internal waiver of its federal rate, and a think tank may lose money on a project grant. The skill should
    record the cap per program and flag the gap against the applicant's real rate.
 3. **Many relevant funders do not take unsolicited proposals.** Lumina "does not accept or respond to
    unsolicited requests/letters of inquiry"; Arnold Ventures does "not currently accept unsolicited grant
@@ -143,7 +143,7 @@ questions to focus on youth aged 5 to 25), (4) resemblance to recent grants, and
   doi:10.1136/bmjopen-2013-002800). A survey of 195 US astronomers and psychologists found the average
   proposal took 116 principal-investigator hours, time spent was unrelated to funding, and success rates
   below about 20% are "likely to drive at least half of the active researchers away" (von Hippel and von
-  Hippel, *PLoS ONE*, 2015, doi:10.1371/journal.pone.0118494). Contest-theory modelling suggests the
+  Hippel, *PLoS ONE*, 2015, doi:10.1371/journal.pone.0118494). Contest-theory modeling suggests the
   effort wasted on proposals "may be comparable to the total scientific value of the research that the
   funding supports, especially when only a few proposals can be funded" (Gross and Bergstrom, *PLoS
   Biology*, 2019, doi:10.1371/journal.pbio.3000065). These are about federal and national science
@@ -163,11 +163,15 @@ questions to focus on youth aged 5 to 25), (4) resemblance to recent grants, and
   (Russell Sage, Application Deadlines, above). A long-shot bid can therefore crowd out a better-fitting
   one, which the skill should surface.
 
-**[inference] Do-not-apply signals:** the project only documents a problem when the funder
-wants levers; the design does not meet a stated requirement (causal design, partnership, age range); the
-program is paused or closed this cycle; the applicant type is ineligible (Spencer does not grant to
-individuals; Arnold Ventures and Lumina do not take unsolicited proposals); the award ceiling or indirect
-cap makes the project unaffordable; the bid would use up a one-per-cycle slot better spent elsewhere.
+**[inference] Do-not-apply signals:**
+
+- the project only documents a problem when the funder wants levers
+- the design does not meet a stated requirement (causal design, partnership, age range)
+- the program is paused or closed this cycle
+- the applicant type is ineligible (Spencer does not grant to individuals, and Arnold Ventures and Lumina do
+  not take unsolicited proposals)
+- the award ceiling or indirect cap makes the project unaffordable
+- the bid would use up a one-per-cycle slot better spent elsewhere
 
 ---
 
@@ -491,7 +495,7 @@ calendar and compare it with the project's needed start; flag when the next open
   "US science after a year of Trump", 2026-01-20,
   https://www.nature.com/immersive/d41586-026-00088-9/index.html).
 - **Education research specifically.** AERA reports IES staff cut "by roughly 90 percent", NCES "from 105
-  to 3", contracts cancelled, and that on 2026-03-27 AERA "filed a motion for summary judgment seeking to
+  to 3", contracts canceled, and that on 2026-03-27 AERA "filed a motion for summary judgment seeking to
   reverse cuts" (AERA, "Protecting Education Research at the Department of Education", page fetched
   2026-11-11, https://www.aera.net/Research-Policy-Advocacy/Issues-and-Initiatives/Protecting-Federal-Education-Research-and-Data/Protecting-Education-Research-at-the-Department-of-Education).
   NASFAA reported the February 2025 termination of 89 IES contracts worth $881 million (search snippet,

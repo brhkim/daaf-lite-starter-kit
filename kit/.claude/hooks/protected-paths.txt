@@ -1,9 +1,11 @@
-# Folders of originals that the kit's guard scripts protect (guard.ps1 and guard.sh).
-# One folder per line, written with forward slashes and a trailing slash. A path counts as an original when it
-# contains this folder anywhere (for example research/2026-11-03_Topic/data/raw/cases.csv). Existing .xlsx,
-# .xlsm, .xls, .docx and .pptx files are always protected, wherever they are.
-# The guards ask before a shell command overwrites, moves, renames or deletes an existing original here.
-# If you add a line here, also add a matching Edit(**/<folder>/**) ask rule in .claude/settings.json, or run
-# /kit-setup, which does both.
+# Protected folders: folders of originals that the kit's guards protect (guard.ps1 and guard.sh).
+# Write one folder per line, with forward slashes and a trailing slash.
+# A path counts as an original when it contains one of these folders anywhere, for example
+# research/2026-11-03_Topic/data/raw/cases.csv.
+# Existing workbooks (.xlsx, .xlsm, .xls), Word documents (.docx) and slide decks (.pptx) are always
+# protected, wherever they are.
+# The guards ask you before a shell command overwrites, moves, renames or deletes an existing original.
+# If you add a line here, also add a matching Edit(**/<folder>/**) ask rule in .claude/settings.json.
+# Or run /kit-setup, which makes both edits.
 data/raw/
 inputs/

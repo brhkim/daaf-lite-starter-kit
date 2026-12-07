@@ -86,7 +86,7 @@ tune_results <- tune_grid(
 | `grid_space_filling()` | Space-filling design (Latin hypercube and variants) | Many parameters, better coverage than random |
 | Integer (e.g., `grid = 20`) | Auto space-filling design with N points | Quick exploration |
 
-`grid_latin_hypercube()` was deprecated in dials 1.3.0 in favour of
+`grid_latin_hypercube()` was deprecated in dials 1.3.0 in favor of
 `grid_space_filling()` (calling it warns) — use `grid_space_filling()`.
 
 ## Step 4: Inspect Results

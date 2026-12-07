@@ -1,13 +1,13 @@
 # Testing and revision
 
-A skill is a hypothesis: "with these instructions, the agent will do this task the way our expert would."
+A skill is a hypothesis: "with these instructions, Claude will do this task the way our expert would."
 Testing on real work is how you find out whether that is true. This file covers how to build test prompts,
 how to run a test that tells you something, what to watch for, and how to revise without the skill growing
 out of control.
 
 ## 1. Start from one real task
 
-The fastest route to a good skill is to work through **one real, moderately hard task** with the agent
+The fastest route to a good skill is to work through **one real, moderately hard task** with Claude
 first, without the skill, and notice what you keep having to tell it: table names, which log messages
 matter, which merge keys are unique, how the output should look. That repeated context is exactly what the
 skill should hold. Write the skill from it, then test it on a *different* real task.
@@ -85,7 +85,7 @@ Quick checks in the session:
 - Bring specific observations back to an authoring session: "In the test it skipped the log review and
   never opened `references/log-messages.md`."
 - Fix the smallest thing that explains the failure. One change per round makes it clear what helped.
-- Claude Code picks up each edit by itself; retest in a new session.
+- Claude Code picks up each edit by itself. Retest in a new session.
 - Keep a short revision log in a `CHANGES.md` file beside `SKILL.md`: date, what went wrong, what you
   changed. (See `team-governance.md` for why this helps when copies are shared.)
 - Update the "Last updated" date in the footer whenever the content changes.
@@ -97,8 +97,8 @@ that tries to handle every edge case becomes long, slow and harder to follow.
 ## 7. Try it with the models your team uses
 
 Skills behave a little differently on different models. Cheaper, faster models usually need more explicit
-steps; stronger models may need less. If the team switches models (the model picker under the prompt box), rerun one realistic test.
-Aim for instructions that work on the model most people actually use.
+steps. Stronger models may need less. If the team switches models (the model picker under the prompt box),
+rerun one realistic test. Aim for instructions that work on the model most people actually use.
 
 ## 8. Ask the people who use it
 

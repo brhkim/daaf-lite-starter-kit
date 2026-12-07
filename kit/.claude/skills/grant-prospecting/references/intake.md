@@ -40,10 +40,10 @@ Ask the missing ones in one message, grouped, each with a sensible default so th
 - Can the project be split? A pilot or first phase that a smaller grant could cover is often the realistic
   way into a large multi-year study.
 - Desired start date, and any fixed deadline (a data-access window, a legislative session).
-- The overhead (indirect-cost) rate the organization needs; many foundations cap it.
+- The overhead (indirect-cost) rate the organization needs. Many foundations cap it.
 
 **Boundaries**
-- Policy areas to emphasize or avoid; funder types in or out (private, federal, state, association,
+- Policy areas to emphasize or avoid, and funder types in or out (private, federal, state, association,
   corporate, international).
 - Applications the team already has pending or planned, by funder: some funders allow only one pending
   application per investigator or one letter per cycle, so a new bid can block another.
@@ -77,13 +77,13 @@ Record the applicant's eligibility in the fingerprint. The first knock-out check
 This covers for-profit applicants and independent researchers applying without an institutional home. US
 private foundations can grant to for-profits only under extra rules, so most say they fund only
 501(c)(3)s, universities or government. Treat foundation eligibility as **not eligible as lead unless the
-funder's page says otherwise**, and consider these routes, naming in the briefing which one each
-opportunity uses:
+funder's page says otherwise**. Consider these routes, and name in the briefing which one each opportunity
+uses:
 
 1. **A partner institution leads, and the independent researcher or company is paid through its budget**
    as a contractor, subrecipient or co-investigator. Usually the strongest route.
 2. **Fiscal sponsorship:** a nonprofit sponsor receives the grant for a charitable project and takes a fee.
-   Some funders accept it; check each funder's policy.
+   Some funders accept it. Check each funder's policy.
 3. **Programs open to for-profits or individuals:** federal small-business research programs (if active),
    some corporate and technology-company research grants, prizes, individual fellowships. Check each
    program's current status and terms.
@@ -121,7 +121,7 @@ Plain language: the problem, what the project does, and why it matters now.
 ```
 
 Confirm it in two or three sentences ("I read this as a two-year, roughly $400,000 mixed-methods study of
-X for state policymakers, led by Y; is that right?") before Phase 2.
+X for state policymakers, led by Y. Is that right?") before Phase 2.
 
 ## 6. Redirections at the start
 

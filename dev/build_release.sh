@@ -16,7 +16,8 @@
 #                                            KIT_VERSION.txt and MANIFEST.sha256; entries sorted; LF only
 #   SHA256SUMS.txt                           "<sha256>  daaf-lite-starter-kit-<version>.zip"
 #   YYYY-MM-DD<letter>-daaf-lite-starter-kit-<version>.zip   a letter-versioned copy for the local record
-# and prints the archive's SHA-256 and file count, the two values INSTALL_FOR_AGENTS.md needs.
+# and prints the archive's SHA-256 and file count, the two values INSTALL_FOR_AGENTS.md and UPDATE_FOR_AGENTS.md
+# need.
 #
 # Needs bash and python3 (3.8 or later, standard library only). Installs nothing. Nothing from dev/ is packed:
 # the archive is built from kit/ alone. Exit codes: 0 built (or dry run passed), 1 a check failed, 2 bad usage.
@@ -25,7 +26,7 @@
 set -euo pipefail
 
 usage() {
-  sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 # §§ ARGUMENTS
@@ -100,7 +101,10 @@ REFUSED = {
     ".claude/settings.local.json", "CLAUDE.local.md", "AGENTS.md", ".mcp.json", ".gitignore",
     "KIT_VERSION.txt", "MANIFEST.sha256",
 }
-REFUSED_DIRS = (".github/", ".claude/hooks/tests/fixture/", "_parked_skills/", ".git/")
+# Prefix matches: a kit folder that went through a test update (its temporary folder _daaf_lite_update/ and
+# its _update_backup_YYYY-MM-DD/ folders) can never be packed.
+REFUSED_DIRS = (".github/", ".claude/hooks/tests/fixture/", "_parked_skills/", ".git/", "_daaf_lite_update/",
+                "_update_backup_")
 # Operating-system clutter: skipped with a note, never packed.
 JUNK_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
 JUNK_SUFFIXES = (".pyc", ".swp", "~")
@@ -250,8 +254,9 @@ print(f"Version:        {version}")
 print(f"SHA-256:        {sha}")
 print(f"Files in kit:   {file_count}   (MANIFEST.sha256 lines {file_count - 1}, plus the manifest itself)")
 print()
-print("Put these two values into INSTALL_FOR_AGENTS.md (the 'Current release' block, and the two copies of")
-print("the hash in step 5), then run: bash dev/check_kit.sh")
+print("Put these two values into INSTALL_FOR_AGENTS.md and UPDATE_FOR_AGENTS.md (the 'Current release' blocks")
+print("and every copy of the hash in their commands), add the release to dev/releases.tsv after publishing,")
+print("then run: bash dev/check_kit.sh")
 if old_hash and old_hash != sha:
     print()
     print(f"NOTE: {ZIP_NAME} already existed in the output folder with a different SHA-256 ({old_hash}).")

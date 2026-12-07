@@ -176,8 +176,8 @@ The `agg` argument in `summary()` provides different levels of aggregation:
 2. **Time variable**: Calendar time period.
 3. **Unit identifier**: In the FE specification (e.g., `| id + year`).
 4. **Never-treated units**: Strongly recommended. Without them, `sunab()`
-   appears not to fall back to the last-treated cohort as the reference: it
-   creates dummies for every cohort and fixest drops the collinear cohort x
+   appears not to fall back to the last-treated cohort as the reference. It
+   creates dummies for every cohort, and fixest drops the collinear cohort x
    period terms (observed; not stated in the documentation, so verify against
    your version). To use the last-treated cohort as the control, name it in `ref.c`
    (no dummies are created for it, but its observations stay in the sample,

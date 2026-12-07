@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# check_kit.sh: run the release gates G1 to G11 (brief section 12) that can run on Linux or macOS.
+# check_kit.sh: run the release gates G1 to G13 (brief section 12; G12 and G13 from the update design, section
+# 6.8) that can run on Linux or macOS.
 #
 # Usage:
 #   bash dev/check_kit.sh [--pre-build] [--skip-battery] [--version vX.Y.Z[-rc.N]] [--out DIR]
 #
-#   --pre-build  skip the gates that need a built archive (G9, and G10's archive match); use while kit/ is
-#                still being written. A release needs a full run, after dev/build_release.sh.
+#   --pre-build  skip the gates that need a built archive (G9, and the archive match in G10 and G12); use while
+#                kit/ is still being written. A release needs a full run, after dev/build_release.sh. G13 (the
+#                update harness, dev/test_update.sh) still runs, or warns when the previous release's zip is missing.
 #   --skip-battery  do not run the guard battery (run-tests.sh); for quick checks while the guards are being
 #                edited. A release needs a run with the battery.
 #   --version    the release to check (default: the "Version" in INSTALL_FOR_AGENTS.md's "Current release")
@@ -15,7 +17,8 @@
 # Exit code: 0 when nothing failed, 1 when any gate failed, 2 for bad usage. It reads the repository and the
 # archive; the only things it writes are short-lived folders inside dev/ (awk shims for the guard battery) and
 # the output folder (an unpacked copy of the archive for G9), both removed before it exits. The guard battery
-# itself builds and deletes its own fixture under kit/.claude/hooks/tests/.
+# itself builds and deletes its own fixture under kit/.claude/hooks/tests/, and dev/test_update.sh (G13) its own
+# fixtures in a dev/.test_update_* folder.
 #
 # Not automated (review by hand): guard.ps1 against brief 5.7 when PowerShell is not installed, organization
 # names (G8), and whether each cross-referenced section name exists (G7).
@@ -35,7 +38,7 @@ while [ "$#" -gt 0 ]; do
     --skip-battery) skip_battery=1; shift ;;
     --version) [ "$#" -ge 2 ] || { echo "check_kit: --version needs a value" >&2; exit 2; }; version="$2"; shift 2 ;;
     --out) [ "$#" -ge 2 ] || { echo "check_kit: --out needs a folder" >&2; exit 2; }; out_dir="$2"; shift 2 ;;
-    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "check_kit: unknown argument $1" >&2; exit 2 ;;
   esac
 done
@@ -99,7 +102,8 @@ TOP_ALLOWED = {"CLAUDE.md", "DAAF_LITE_README.md", "LICENSE", "NOTICE.md", ".cla
                "research", "tools", "gitignore.example", ".gitattributes"}
 FORBIDDEN = [".github", "AGENTS.md", "KIT_VERSION.txt", "MANIFEST.sha256", ".claude/settings.local.json",
              "CLAUDE.local.md", ".mcp.json", ".claude/rules", ".claude/output-styles", ".gitignore",
-             "_parked_skills", ".claude/hooks/tests/fixture"]
+             "_parked_skills", ".claude/hooks/tests/fixture", "_daaf_lite_update"]
+FORBIDDEN_PREFIX = ["_update_backup_"]  # an update's backup folders (_update_backup_YYYY-MM-DD/)
 EXPECTED_DENY = [
     "PowerShell(Invoke-Expression *)", "PowerShell(runas *)", "PowerShell(sudo *)", "PowerShell(gsudo *)",
     "Bash(sudo *)", "Bash(su *)", "WebFetch(domain:pastebin.com)", "WebFetch(domain:paste.ee)",
@@ -117,6 +121,7 @@ TEAM_KEYS = ["**Languages, most used first:**", "**Computers and shell:**", "**V
              "(b) **Minimum cell size**", "(c) **Rounding**", "(d) **Percentiles:**", "**Project folders:**",
              "**Deliverable formats:**", "**Kit maintainer**", "**Explaining code and tools:**"]
 R_PACK = ["tidyverse", "ggplot2", "fixest", "r-stats", "tidymodels"]
+CLAUDE_MD_EXCLUDES = ["**/_daaf_lite_update/**", "**/_update_backup_*/**"]
 
 results = []
 def res(status, gate, msg):
@@ -185,6 +190,9 @@ for top in sorted(os.listdir(kit)):
 for rel in FORBIDDEN:
     if os.path.exists(os.path.join(kit, rel)):
         g1.append(f"must not be in kit/: {rel}")
+for top in sorted(os.listdir(kit)):
+    if any(top.startswith(pfx) for pfx in FORBIDDEN_PREFIX):
+        g1.append(f"must not be in kit/: {top}")
 for rel in FILES:
     if rel.split("/")[-1] == "AGENTS.md":
         g1.append(f"must not be in kit/: {rel}")
@@ -360,6 +368,8 @@ if isinstance(settings, dict):
         g5.append("env must set CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH to \"1\"")
     if settings.get("skillListingBudgetFraction") != 0.03:
         g5.append("skillListingBudgetFraction must be 0.03")
+    if settings.get("claudeMdExcludes") != CLAUDE_MD_EXCLUDES:
+        g5.append(f"claudeMdExcludes must be exactly {CLAUDE_MD_EXCLUDES} (DECISIONS 2026-12-03, update question 3)")
     def keys(o):
         if isinstance(o, dict):
             for k, v in o.items():
@@ -393,7 +403,7 @@ if isinstance(settings, dict):
 for m in g5:
     res("FAIL", "G5", m)
 if settings is not None and not g5:
-    res("PASS", "G5", "settings.json: 10 deny and 10 ask rules, hooks, memory, env and mode keys as in brief 5.2")
+    res("PASS", "G5", "settings.json: 10 deny and 10 ask rules, hooks, memory, env, mode keys and claudeMdExcludes")
 
 # §§ G6_GUARDS
 hooks_dir = os.path.join(kit, ".claude", "hooks")
@@ -678,6 +688,33 @@ else:
         res("PASS", "G9", f"{zip_name}: {archive_count} files under {TOP}/, MANIFEST verified, LF only, sorted")
 
 # §§ G10_INSTALL_DOCUMENT
+# "May run downloaded code" patterns, shared by G10 and G12.
+common = [r"\|\s*(iex|Invoke-Expression|sh|bash|zsh|dash|python3?|py|pwsh|powershell|perl|ruby|Rscript)\b",
+          r"\bgit\s+clone\b", r"(^|[;&|(]\s*)\.[/\\]\S+\.(sh|ps1|exe|command|pkg)\b"]
+runs = {
+    "powershell": common + [r"\bInvoke-Expression\b", r"\biex\b", r"\bStart-Process\b", r"\bmsiexec\b",
+                            r"\b(powershell|pwsh)(\.exe)?\b[^;]*\s-File\s", r"(^|;)\s*&\s",
+                            r"\[scriptblock\]::Create"],
+    "bash": common + [r"\binstaller\s+-pkg\b", r"\bopen\s+\S+\.(pkg|dmg|app)\b", r"\beval\b",
+                      r"(^|;|&&|\|\|)\s*(sh|bash|zsh|source|\.)\s+\S*_daaf", r"<\(\s*curl"],
+}
+def run_cases():
+    """(shell, normalized command) -> expected decision, for the none and ask rows of the guard battery."""
+    out = {}
+    cp = os.path.join(hooks_dir, "tests", "cases.tsv")
+    if os.path.isfile(cp):
+        for line in read(cp).splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 5 and parts[2] in ("none", "ask"):
+                out[(parts[1], norm(parts[4]))] = parts[2]
+    return out
+def norm(c):
+    c = re.sub(r"https://github\.com/[^\s'\"]+/releases/download/\S+?\.zip", "<URL>", c)
+    c = re.sub(r"https://raw\.githubusercontent\.com/[^\s'\"]+", "<RAW>", c)
+    c = re.sub(r"\b[0-9a-fA-F]{64}\b|PENDING_SHA256", "<SHA>", c)
+    c = c.replace("TARGET_NAME", TOP)
+    return " ".join(c.split())
+
 g10 = []
 if not inst:
     g10.append("INSTALL_FOR_AGENTS.md is missing")
@@ -723,26 +760,11 @@ else:
                     g10.append(f"bash block {i + 1} fails bash -n: {r.stderr.strip()}")
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
-    common = [r"\|\s*(iex|Invoke-Expression|sh|bash|zsh|dash|python3?|py|pwsh|powershell|perl|ruby|Rscript)\b",
-              r"\bgit\s+clone\b", r"(^|[;&|(]\s*)\.[/\\]\S+\.(sh|ps1|exe|command|pkg)\b"]
-    runs = {
-        "powershell": common + [r"\bInvoke-Expression\b", r"\biex\b", r"\bStart-Process\b", r"\bmsiexec\b",
-                                r"\b(powershell|pwsh)(\.exe)?\b[^;]*\s-File\s", r"(^|;)\s*&\s",
-                                r"\[scriptblock\]::Create"],
-        "bash": common + [r"\binstaller\s+-pkg\b", r"\bopen\s+\S+\.(pkg|dmg|app)\b", r"\beval\b",
-                          r"(^|;|&&|\|\|)\s*(sh|bash|zsh|source|\.)\s+\S*_daaf", r"<\(\s*curl"],
-    }
     for lang, body in blocks:
         for pat in runs[lang]:
             if re.search(pat, body, re.M):
                 g10.append(f"a {lang} block may run downloaded code ({pat}): {body.strip()[:120]}")
     # Every install command must be a case in the guard battery (must-allow or must-ask).
-    def norm(c):
-        c = re.sub(r"https://github\.com/[^\s'\"]+/releases/download/\S+?\.zip", "<URL>", c)
-        c = re.sub(r"https://raw\.githubusercontent\.com/[^\s'\"]+", "<RAW>", c)
-        c = re.sub(r"\b[0-9a-fA-F]{64}\b|PENDING_SHA256", "<SHA>", c)
-        c = c.replace("TARGET_NAME", TOP)
-        return " ".join(c.split())
     cases_p = os.path.join(hooks_dir, "tests", "cases.tsv")
     battery = set()
     if os.path.isfile(cases_p):
@@ -771,10 +793,12 @@ if "* text=auto eol=lf" not in ga or "*.zip binary" not in ga:
 rd = read(os.path.join(repo, "README.md")) if os.path.isfile(os.path.join(repo, "README.md")) else ""
 for need in ("Let Claude install it", "Install it yourself", "AI assistants: start here",
              f"https://raw.githubusercontent.com/{REPO_SLUG}/main/INSTALL_FOR_AGENTS.md",
-             f"https://github.com/{REPO_SLUG}/blob/main/INSTALL_FOR_AGENTS.md"):
+             f"https://github.com/{REPO_SLUG}/blob/main/INSTALL_FOR_AGENTS.md", "Update it",
+             f"https://raw.githubusercontent.com/{REPO_SLUG}/main/UPDATE_FOR_AGENTS.md",
+             f"https://github.com/{REPO_SLUG}/blob/main/UPDATE_FOR_AGENTS.md"):
     if need.lower() not in rd.lower():
         g11.append(f"README.md lacks: {need}")
-for f in ("CHANGELOG.md", "LICENSE", "NOTICE.md", "dev/RELEASING.md"):
+for f in ("CHANGELOG.md", "LICENSE", "NOTICE.md", "dev/RELEASING.md", "UPDATE_FOR_AGENTS.md", "dev/releases.tsv"):
     if not os.path.isfile(os.path.join(repo, f)):
         g11.append(f"missing at the repository root: {f}")
 if version and f"## {version}" not in (read(os.path.join(repo, "CHANGELOG.md")) if os.path.isfile(os.path.join(repo, "CHANGELOG.md")) else ""):
@@ -783,7 +807,7 @@ for rel, text in TEXT.items():
     for n, line in enumerate(text.splitlines(), 1):
         if re.search(r"(?<![\w/.~-])dev/", line) and not allowed("G11", rel, line):
             g11.append(f"kit/ refers to dev/: {rel}:{n}: {line.strip()[:120]}")
-placeholder_files = ["README.md", "INSTALL_FOR_AGENTS.md", "CHANGELOG.md"]
+placeholder_files = ["README.md", "INSTALL_FOR_AGENTS.md", "UPDATE_FOR_AGENTS.md", "CHANGELOG.md"]
 for f in placeholder_files:
     if "<ORG>" in (read(os.path.join(repo, f)) if os.path.isfile(os.path.join(repo, f)) else ""):
         g11.append(f"{f} still holds the <ORG> placeholder")
@@ -793,7 +817,164 @@ for rel, text in TEXT.items():
 for m in g11:
     res("FAIL", "G11", m)
 if not g11:
-    res("PASS", "G11", "repository files, both install routes, the agent block, no dev/ references, no <ORG>")
+    res("PASS", "G11", "repository files, both install routes, the update section, the agent block, no dev/ references, no <ORG>")
+
+# §§ G12_UPDATE_DOCUMENT
+g12 = []
+upd_path = os.path.join(repo, "UPDATE_FOR_AGENTS.md")
+upd = read(upd_path) if os.path.isfile(upd_path) else ""
+rel_rows = []
+rel_tsv = os.path.join(dev, "releases.tsv")
+if os.path.isfile(rel_tsv):
+    for line in read(rel_tsv).splitlines():
+        if line.strip() and not line.startswith("#"):
+            parts = line.split("\t")
+            if len(parts) != 4 or not re.fullmatch(r"v\d+\.\d+\.\d+(-rc\.\d+)?", parts[0]) \
+                    or not re.fullmatch(r"[0-9a-f]{64}", parts[2]) or not parts[3].isdigit():
+                g12.append(f"dev/releases.tsv: malformed line {line!r} (version, date, SHA-256, file count)")
+            else:
+                rel_rows.append(parts)
+else:
+    g12.append("dev/releases.tsv is missing")
+if not upd:
+    g12.append("UPDATE_FOR_AGENTS.md is missing")
+else:
+    def uval(label):
+        m = re.search(r"\*\*" + re.escape(label) + r":\*\* `([^`]*)`", upd)
+        return m.group(1) if m else None
+    usha = uval("SHA-256")
+    for label in ("Version", "Archive", "SHA-256", "Files in the kit"):
+        if uval(label) != block_value(label):
+            g12.append(f"Current release {label} is {uval(label)!r}, but INSTALL_FOR_AGENTS.md says {block_value(label)!r}")
+    if uval("Version") != version:
+        g12.append(f"Current release version is {uval('Version')!r}, checking {version!r}")
+    upending = usha == "PENDING_SHA256" or uval("Files in the kit") == "PENDING_FILE_COUNT"
+    if upending:
+        if pre_build:
+            res("WARN", "G12", "SHA-256 and file count are still PENDING (fill them in from dev/build_release.sh)")
+        else:
+            g12.append("SHA-256 or file count is still PENDING: fill them in from dev/build_release.sh")
+    elif archive_sha and usha != archive_sha:
+        g12.append(f"SHA-256 {usha} does not match the built archive {archive_sha}")
+    # "Earlier releases" = dev/releases.tsv without the current release, oldest first, per-tag addresses.
+    want_rows = [(r[0], f"https://github.com/{REPO_SLUG}/releases/download/{r[0]}/{TOP}-{r[0]}.zip", r[2])
+                 for r in rel_rows if r[0] != version]
+    sec = upd.split("## Earlier releases", 1)
+    got_rows = []
+    if len(sec) < 2:
+        g12.append("no '## Earlier releases' section")
+    else:
+        for line in sec[1].split("\n## ", 1)[0].splitlines():
+            if line.startswith("|") and not line.startswith("|---"):
+                got_rows.append(tuple(c.strip().strip("`") for c in line.strip().strip("|").split("|")))
+        got_rows = got_rows[1:]
+        if got_rows != want_rows:
+            g12.append(f"'Earlier releases' holds {got_rows}, but dev/releases.tsv gives {want_rows}")
+    earlier_versions = {r[0] for r in want_rows}
+    earlier_hashes = {r[2] for r in want_rows}
+    earlier_urls = {r[1] for r in want_rows}
+    for n, line in enumerate(upd.splitlines(), 1):
+        for vv in set(re.findall(r"\bv\d+\.\d+\.\d+(?:-rc\.\d+)?\b", line)):
+            if vv != version and not (line.startswith("|") and vv in earlier_versions):
+                g12.append(f"line {n} mentions version {vv} outside the tables (use a placeholder): {line.strip()[:100]}")
+        for h in re.findall(r"\b[0-9a-fA-F]{64}\b", line):
+            if line.startswith("|") and h in earlier_hashes:
+                continue
+            if h != usha:
+                g12.append(f"line {n}: a hash that is neither the Current release's nor an earlier release's: {h}")
+        for u in re.findall(r"https://github\.com/[^\s`'\")]+/releases/download/[^\s`'\")]+", line):
+            if u not in earlier_urls and u != f"https://github.com/{REPO_SLUG}/releases/download/{version}/{TOP}-{version}.zip" \
+                    and u != f"https://github.com/{REPO_SLUG}/releases/download/BASE_VERSION/{TOP}-BASE_VERSION.zip":
+                g12.append(f"line {n} uses another archive address: {u}")
+    blocks = re.findall(r"```(bash|powershell)\n(.*?)```", upd, re.S)
+    named = sum(len(re.findall(r"```(?:bash|powershell)\n", m)) for m in
+                re.findall(r"<!-- cmd: [a-z0-9-]+ -->\s*((?:```(?:bash|powershell)\n.*?```\s*)+)", upd, re.S))
+    if named != len(blocks):
+        g12.append(f"{len(blocks) - named} command block(s) do not follow a '<!-- cmd: NAME -->' comment "
+                   "(dev/test_update.sh finds the commands by these comments)")
+    if not any(usha and usha in body for lang, body in blocks):
+        g12.append("no command holds the Current release SHA-256 (step 5 must check the new release against it)")
+    tmpd = tempfile.mkdtemp(prefix=".check_kit_bash_", dir=dev)
+    try:
+        for i, (lang, body) in enumerate(blocks):
+            if len([l for l in body.splitlines() if l.strip()]) != 1:
+                g12.append(f"{lang} block {i + 1} is not exactly one line")
+            if lang == "bash":
+                p = os.path.join(tmpd, f"u{i}.sh")
+                with open(p, "w") as fh:
+                    fh.write(body)
+                r = subprocess.run(["bash", "-n", p], capture_output=True, text=True)
+                if r.returncode:
+                    g12.append(f"bash block {i + 1} fails bash -n: {r.stderr.strip()}")
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+    deletes = {"bash": "rm -rf _daaf_lite_update", "powershell": "Remove-Item -Recurse -Force _daaf_lite_update"}
+    for lang, body in blocks:
+        cmd = body.strip()
+        for pat in runs[lang]:
+            if re.search(pat, body, re.M):
+                g12.append(f"a {lang} block may run downloaded code ({pat}): {cmd[:120]}")
+        if re.search(r"\b(Copy-Item|Move-Item)\b[^;|}]*\s-Force\b", cmd) or \
+                re.search(r"(?<![\w-])(cp|mv)\s+(-[A-Za-z]*[fn][A-Za-z]*|--force|--remove-destination)\b", cmd):
+            g12.append(f"a {lang} block copies or moves with an overwrite option: {cmd[:120]}")
+        if (re.search(r"(?<![\w-])rm\s", cmd) or re.search(r"\bRemove-Item\b", cmd)) and cmd != deletes[lang]:
+            g12.append(f"a {lang} block deletes something other than the temporary folder: {cmd[:120]}")
+        absolute = [r"(?<![\w:/.$}*\]\[)-])/(?!dev/(null|stderr)\b)[A-Za-z]", r"\b[A-Za-z]:\\", r"(^|[\s'\"=])~[/\\]",
+                    r"\$HOME\b", r"\$env:(USERPROFILE|HOMEPATH|HOMEDRIVE)\b"]
+        for pat in absolute:
+            if re.search(pat, re.sub(r"https://\S+", "", cmd)):
+                g12.append(f"a {lang} block holds an absolute path ({pat}): {cmd[:120]}")
+    battery = run_cases()
+    def unorm(c):
+        return norm(c).replace("BASE_SHA256", "<BASE_SHA>")
+    if not battery:
+        g12.append("no .claude/hooks/tests/cases.tsv to compare the update commands with")
+    else:
+        battery_u = {(sh, unorm(c)): e for (sh, c), e in battery.items()}
+        for lang, body in blocks:
+            sh = "ps" if lang == "powershell" else "bash"
+            cmd = body.strip()
+            want = "ask" if cmd == deletes[lang] else "none"
+            got = battery_u.get((sh, unorm(cmd)))
+            if got != want:
+                g12.append(f"update command not in the battery as must-{'ask' if want == 'ask' else 'allow'} "
+                           f"({sh}): {cmd[:120]}")
+    # Text the document points to elsewhere.
+    if "### Updating the kit" not in TEXT.get("DAAF_LITE_README.md", ""):
+        g12.append("DAAF_LITE_README.md lacks the heading 'Updating the kit', which UPDATE_FOR_AGENTS.md cites")
+    if "UPDATE_FOR_AGENTS.md" not in cl:
+        g12.append("kit/CLAUDE.md does not name UPDATE_FOR_AGENTS.md (DECISIONS 2026-12-03, update question 4)")
+for m in g12:
+    res("FAIL", "G12", m)
+if not g12:
+    res("PASS", "G12", "UPDATE_FOR_AGENTS.md: release values, earlier releases, versions and hashes, one-line commands, "
+        "bash -n, nothing runs downloaded code or overwrites, battery coverage")
+
+# §§ G13_UPDATE_HARNESS
+prev_rows = [r for r in rel_rows if r[0] != version]
+harness = os.path.join(dev, "test_update.sh")
+if not os.path.isfile(harness):
+    res("FAIL", "G13", "dev/test_update.sh is missing")
+elif not prev_rows:
+    res("FAIL", "G13", "dev/releases.tsv names no release before the current one, so no update can be tested")
+else:
+    pz = os.path.join(out_dir, f"{TOP}-{prev_rows[-1][0]}.zip") if out_dir else ""
+    if not pz or not os.path.isfile(pz):
+        (res("WARN", "G13", f"update harness not run: no previous release zip {TOP}-{prev_rows[-1][0]}.zip in "
+             f"{out_dir or '(no --out folder)'}") if pre_build else
+         res("FAIL", "G13", f"no previous release zip {TOP}-{prev_rows[-1][0]}.zip in {out_dir or '(no --out folder)'}"))
+    else:
+        try:
+            r = subprocess.run(["bash", harness, "--base-zip", pz], capture_output=True, text=True, timeout=1800)
+            tail = [l for l in r.stdout.splitlines() if l.startswith("TOTAL")]
+            summary = tail[-1].strip() if tail else "(no TOTAL line)"
+            if r.returncode == 0:
+                res("PASS", "G13", f"dev/test_update.sh from {prev_rows[-1][0]}: {summary}")
+            else:
+                fails = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith("FAIL") or "test_update:" in l][:20]
+                res("FAIL", "G13", f"dev/test_update.sh from {prev_rows[-1][0]}: {summary}\n      " + "\n      ".join(fails))
+        except subprocess.TimeoutExpired:
+            res("FAIL", "G13", "dev/test_update.sh took longer than 1800 seconds")
 
 # §§ SUMMARY
 n = len(results)

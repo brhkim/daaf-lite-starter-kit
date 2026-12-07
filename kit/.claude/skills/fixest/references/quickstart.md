@@ -305,7 +305,7 @@ fit <- feols(y ~ x1 + x2 | entity + year, data = df)
 ```
 
 All of these return a data.frame or tibble, which fixest accepts directly.
-`haven` keeps SAS and Stata value labels as labelled numeric columns; convert
+`haven` keeps SAS and Stata value labels as labeled numeric columns; convert
 coded categories with `haven::as_factor()` before using them in `i()` so tables
 show labels instead of codes.
 

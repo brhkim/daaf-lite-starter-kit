@@ -180,7 +180,7 @@ ggplot(df, aes(x = x, y = y, label = name)) +
 | `box.padding` | Padding around label | 0.25 |
 | `point.padding` | Padding around data point | 0 |
 | `min.segment.length` | Min length of connector line | 0.5 |
-| `segment.colour` / `segment.size` | Connector colour and width | (see `?geom_text_repel`) |
+| `segment.colour` / `segment.size` | Connector color and width | (see `?geom_text_repel`) |
 | `seed` | Random seed (reproducible placement) | NA |
 | `direction` | Repel direction: "both", "x", "y" | "both" |
 

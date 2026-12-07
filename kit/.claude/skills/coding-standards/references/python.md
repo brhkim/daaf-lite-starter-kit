@@ -6,7 +6,7 @@ scripts").
 
 ## Running a Python script
 
-Run it like R, through `cmd /c` on Windows, adding `-X utf8 -u`: `-X utf8` stops non-ASCII text from crashing
+Run it like R, through `cmd /c` on Windows, adding `-X utf8 -u`. `-X utf8` stops non-ASCII text from crashing
 the redirected output, and `-u` keeps printed lines and errors in order.
 
 ```powershell
@@ -21,13 +21,16 @@ On macOS or Linux:
 
 ## Environments (venv or conda)
 
-A bare `python` can reach the wrong interpreter, and then every printed package version is wrong too. If the team
-works in a virtual environment or a conda environment, record the interpreter as "Program paths and environments"
-in `SKILL.md` says (this computer's path goes in `CLAUDE.local.md`), and put that full path in place of `python`
-in the command: for a venv, typically `.venv\Scripts\python.exe` on Windows and `.venv/bin/python` on a Mac; for
-conda, the `python` inside the environment's folder. If nothing is recorded and the user mentions an environment,
-ask which interpreter to use. Never create or change an environment without asking: it installs packages
-(`CLAUDE.md`).
+A bare `python` can reach the wrong interpreter, and then every printed package version is wrong too. If the
+team works in a virtual environment or a conda environment, record the interpreter as "Program paths and
+environments" in `SKILL.md` says. This computer's path goes in `CLAUDE.local.md`. Then put that full path in
+place of `python` in the command:
+
+- for a venv, typically `.venv\Scripts\python.exe` on Windows and `.venv/bin/python` on a Mac
+- for conda, the `python` inside the environment's folder
+
+If nothing is recorded and the user mentions an environment, ask which interpreter to use. Never create or
+change an environment without asking: it installs packages (`CLAUDE.md`).
 
 ## The header and versions in Python
 
@@ -58,8 +61,9 @@ for pkg in ["pandas", "numpy"]:  # list the key packages this script imports
 Defaults until the team writes its Python style under "Per-language style" in the Team choices of `SKILL.md`
 (PEP 8 or other, preferred packages, date handling, missing-value conventions):
 
-- pandas for data work; paths with `pathlib.Path`, relative to the project folder; no `os.chdir`.
-- Read IDs and codes as text (`dtype={"county_fips": str}`); declare missing codes with `na_values=`.
+- Use pandas for data work, and `pathlib.Path` for paths, relative to the project folder. Do not use
+  `os.chdir`.
+- Read IDs and codes as text (`dtype={"county_fips": str}`), and declare missing codes with `na_values=`.
 - Parse dates with an explicit `format=` in `pd.to_datetime`.
 - Seed randomness (`random_state=`, `numpy.random.default_rng(seed)`).
 - A must-hold check stops the script: `assert`.

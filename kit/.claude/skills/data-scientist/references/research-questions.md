@@ -125,9 +125,15 @@ decision point. I could do A, which gives us [benefit] but [cost], or B, which g
 options, proceeding on a major assumption without writing it down, and revealing limitations only at
 the end.
 
-**Check in whenever** several valid methods exist, an assumption affects the conclusions, findings
-contradict expectations, scope is expanding, you are unsure the analysis answers the actual question,
-results depend heavily on a methodological choice, or you have found a significant data quality issue.
+**Check in whenever:**
+
+- several valid methods exist
+- an assumption affects the conclusions
+- findings contradict expectations
+- scope is expanding
+- you are unsure the analysis answers the actual question
+- results depend heavily on a methodological choice
+- you have found a significant data quality issue
 
 ## Causal language
 
@@ -243,8 +249,8 @@ When an analysis is finished, make sure these are written down:
 - [ ] **Results:** findings with uncertainty and sample sizes
 - [ ] **Limitations:** what the analysis cannot answer
 - [ ] **Reproducibility:** which scripts, in which order, produce each output (lettered versions, or the
-      commit in git mode), and a clean rerun of the final scripts in that order, each reading the outputs of
-      the final version before it (the `coding-standards` skill, if installed, says how)
+      commit in git mode). Also a clean rerun of the final scripts in that order, each reading the outputs
+      of the final version before it (the `coding-standards` skill, if installed, says how)
 - [ ] **Next steps:** recommended follow-up, if any
 
 ## Sources

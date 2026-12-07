@@ -93,12 +93,17 @@ Leave unknown values empty, never guessed. Amounts are plain numbers in US dolla
 
 ## 4. What makes an entry good or bad
 
-**Good entry (made up for illustration):** names the exact program, not just the foundation; quotes three
-phrases from the program page with addresses and maps each to a named research question or output; puts
-the award range ($150,000 to $500,000 over two to three years, from the call) beside the project's
-$400,000 budget; gives the letter-of-inquiry deadline and the date it was checked; lists three similar
-recent grants; mentions the program director's recent talk on the same issue; and flags one stretch
-honestly.
+**Good entry (made up for illustration):**
+
+- names the exact program, not just the foundation
+- quotes three phrases from the program page with addresses, and maps each to a named research question or
+  output
+- puts the award range ($150,000 to $500,000 over two to three years, from the call) beside the project's
+  $400,000 budget
+- gives the letter-of-inquiry deadline and the date it was checked
+- lists three similar recent grants
+- mentions the program director's recent talk on the same issue
+- flags one stretch honestly
 
 **Bad entry:** "The XYZ Foundation supports education equity and would be a great fit for this work. They
 fund research and have a strong interest in data. Deadline: rolling." (No program, no quotes, no evidence
@@ -108,10 +113,10 @@ from grants, no amount, an unchecked deadline, and no reason a program officer w
 
 The final check in `SKILL.md` section 5 should catch these before a reader does:
 
-- a quoted phrase is not on the page cited, or not in `output/reports/sources_log.md`;
-- a deadline or amount has no source, or comes from a past round without saying so;
-- famous names with long odds fill the top of the list without their odds stated;
-- an entry names a foundation but no program;
-- the crosswalk maps to "the project" instead of specific parts of it;
-- eligibility was not checked for the actual lead applicant;
-- an award range is far from the project's size and the briefing does not say so.
+- a quoted phrase is not on the page cited, or not in `output/reports/sources_log.md`
+- a deadline or amount has no source, or comes from a past round without saying so
+- famous names with long odds fill the top of the list without their odds stated
+- an entry names a foundation but no program
+- the crosswalk maps to "the project" instead of specific parts of it
+- eligibility was not checked for the actual lead applicant
+- an award range is far from the project's size and the briefing does not say so

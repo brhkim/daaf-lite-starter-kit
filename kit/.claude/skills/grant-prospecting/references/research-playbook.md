@@ -1,8 +1,8 @@
 # Research playbook: where and how to look
 
 How to find funders and check them using free public sources only. Methods are marked **tested**
-(checked on 2026-11-11, with the result) or **untested**. Sites and APIs change: if a tested method fails,
-say so in the run notes and fall back to the funder's own pages. This file gives addresses and steps;
+(checked on 2026-11-11, with the result) or **untested**. Sites and APIs change. If a tested method fails,
+say so in the run notes and fall back to the funder's own pages. This file gives addresses and steps.
 Claude reads pages with its web tools, and section 9 says what to do when a page will not open. Claude Code's
 web fetch returns a summary of the page made by a separate model, not the page itself, so a quote taken from
 it is unverified until the user confirms it from the page (`SKILL.md`, "Where the work goes").
@@ -34,7 +34,7 @@ briefing may quote only what was actually read.
 ## 2. Live discovery searches
 
 Build queries from the project fingerprint's policy areas and the applicant's own vocabulary. Run several
-narrow searches rather than one broad one; each finds different funders.
+narrow searches rather than one broad one. Each finds different funders.
 
 | Purpose | Query pattern (examples) |
 |---|---|
@@ -61,7 +61,7 @@ and authors' own acknowledgments.
 
 ### 3a. OpenAlex funder data (tested 2026-11-11)
 
-1. **Find the funder's ID:** `https://api.openalex.org/funders?search=<name>` returns JSON; check the name
+1. **Find the funder's ID:** `https://api.openalex.org/funders?search=<name>` returns JSON. Check the name
    and works count, because look-alikes exist (a "Spencer Educational Foundation" is an unrelated charity).
    IDs found on 2026-11-11:
 
@@ -89,13 +89,13 @@ and authors' own acknowledgments.
 and think-tank reports carry none: absence of a tag means nothing. Published work reflects grants made two to
 six years earlier, so it shows a funder's past portfolio, not its current strategy. OpenAlex gives no award
 amounts for foundations. Use it to find peers, co-funders and evidence that a funder supports a method or
-topic; never for award sizes or success rates.
+topic. Never use it for award sizes or success rates.
 
 ### 3b. Acknowledgments (tested 2026-11-11)
 
 Authors name every funder, including ones missing from structured data. Search
-`site:nber.org/papers "<funder>" <topic>` and `site:edworkingpapers.com "<funder>" <topic>`; snippets quote
-the acknowledgment. On an NBER paper page the acknowledgment sits in a collapsed "Acknowledgements and
+`site:nber.org/papers "<funder>" <topic>` and `site:edworkingpapers.com "<funder>" <topic>`. The snippets
+quote the acknowledgment. On an NBER paper page the acknowledgment sits in a collapsed "Acknowledgements and
 Disclosures" section that text extraction may drop (it is in the page's raw HTML). EdWorkingPapers puts it
 in a first-page footnote of the PDF. Searching paper full text for a funder's name also matches citations of
 the funder's reports, so treat those hits as leads to check.
@@ -117,8 +117,8 @@ Nonprofit Explorer republishes these filings free.
 4. **The grants list:** download the XML at that link and read the groups named
    `GrantOrContributionPdDurYrGrp` (paid this year: recipient, `Amt`, `GrantOrContributionPurposeTxt`) and
    `GrantOrContriApprvForFutGrp` (approved for future payment). The direct download may be refused (HTTP
-   403); if so, ask the user to open the link in a browser and save the file into the project's `inputs/`
-   folder, then read it from there and log its address in `output/reports/sources_log.md`.
+   403). If so, ask the user to open the link in a browser and save the file into the project's `inputs/`
+   folder. Then read it from there and log its address in `output/reports/sources_log.md`.
 5. **The invitation-only flag:** `OnlyContriToPreselectedInd` set to true means the foundation legally
    states it gives only to preselected organizations and does not accept unsolicited applications. Candid
    found that 71% of private foundations tick this box (fiscal year 2023 filings); among those with assets
@@ -129,7 +129,7 @@ Tested result (Spencer Foundation, year ending March 2025): 214 grants paid, $24
 about $75,000, plus 114 grants approved for future payment ($32.4 million).
 
 **Caveats.** Grants paid are not grants awarded: a multi-year award may appear as yearly payments, so
-medians understate award sizes; read the future-payment groups too. Filings lag one to two years. Some large
+medians understate award sizes. Read the future-payment groups too. Filings lag one to two years. Some large
 foundations attach the grants list as a PDF statement instead of structured groups (then read the PDF, or
 use the foundation's own grants database). Payments to intermediaries (an academy running fellowships,
 another foundation co-funding a program) hide where the money ends up: follow it one step. Public charities
@@ -184,7 +184,7 @@ Richardson. Most large foundations publish a grants list or annual report; searc
 | Grants the program announced recently (section 5, press releases) | What the officer has actually funded |
 | Federal award records (section 7) | The named officer on each award |
 | Web search: `"<name>" <funder> webinar OR panel OR keynote OR interview` | Talks, op-eds, conference appearances (untested with a real name) |
-| Professional networking profiles | Usually need a login; use only what a public search snippet shows, and never log in or scrape |
+| Professional networking profiles | Usually need a login. Use only what a public search snippet shows, and never log in or scrape |
 
 **Limits.** Public, professional information only: role, portfolio, published writing, talks, grants they
 announced, public statements of priorities. Never collect personal details (family, home, personal social

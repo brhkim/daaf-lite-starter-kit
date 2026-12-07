@@ -8,7 +8,7 @@ newer version renamed. A library skill fixes those details for the versions the 
 records the team's traps next to them.
 
 Read this before Step 2 of `SKILL.md`. The general method (decide, collect, propose rules, draft, test)
-still applies; this file adds what is specific to library skills.
+still applies. This file adds what is specific to library skills.
 
 ## When a library skill earns its place
 
@@ -40,17 +40,17 @@ script run the way `coding-standards` shows (never an inline command):
 
 Record the versions in the skill's footer ("Written against: R 4.5.3, survey 4.5"). Then check that the
 version you are writing against really exists in the official channel (the package's CRAN page or archive,
-the SAS release notes, the SSC listing): a version number taken from a blog or a development site may never
+the SAS release notes, the SSC listing). A version number taken from a blog or a development site may never
 have been released.
 
 ## Sources
 
-Use the tool's own documentation for every argument name, default and behaviour:
+Use the tool's own documentation for every argument name, default and behavior:
 
 - **R:** the CRAN reference manual or the package's official site, and its NEWS (changelog) for what
   changed between versions.
 - **SAS:** documentation.sas.com for the release in use, and SAS notes on support.sas.com.
-- **Stata:** the PDF manuals at stata.com/manuals; for SSC commands, the command's own help file.
+- **Stata:** the PDF manuals at stata.com/manuals. For SSC commands, the command's own help file.
 
 Next to each rule, record where it came from: *the user said*, *documentation* (page or section, with the
 date you read it), or *general knowledge* (unverified). Anything still marked general knowledge when the
@@ -63,7 +63,7 @@ table that matches results across SAS, Stata and R. Open one before drafting.
 
 `SKILL.md` (100 to 250 lines):
 
-1. **What the tool is for here,** in one paragraph, and when to use a neighbouring tool instead.
+1. **What the tool is for here,** in one paragraph, and when to use a neighboring tool instead.
 2. **A quick start:** one complete, short example in the team's style (header, file name, log), on data
    that exists: a built-in example data set or a team file the skill names.
 3. **A decision tree:** which function, procedure or option for which task.
@@ -99,11 +99,11 @@ which rest on documentation only.
 
 > **Checkpoint — the defaults table.** Before drafting the rest, show the user the defaults table with
 > its sources. The expert confirms each team choice. Rows from general knowledge are marked as such and
-> either verified, changed or dropped.
+> either checked, changed or dropped.
 
 ## Gotchas when writing library skills
 
-- **Version drift.** The skill describes one version; the laptops run another. The footer's "Written
+- **Version drift.** The skill describes one version, and the laptops run another. The footer's "Written
   against" line, and a version check at the start of the skill's workflow, make the mismatch visible.
 - **Examples that cannot run.** An example that names columns its data set does not have, or reads a
   file with the wrong reader, teaches the wrong thing. Use data that exists, and show printed output only
@@ -113,7 +113,7 @@ which rest on documentation only.
 - **"Verified" without a source.** Write "documented" with the source, or "observed on version X" with
   the date. A reader cannot tell what "verified" meant.
 - **Installing to try something.** The skill tells Claude to check that a package is installed and stop
-  if it is not; it never installs (`CLAUDE.md`).
+  if it is not. It never installs (`CLAUDE.md`).
 
 ## Keeping it current
 
